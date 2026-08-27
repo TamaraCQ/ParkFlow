@@ -6,6 +6,9 @@ import { InicioSesion } from './pages/auth/InicioSesion'
 import { Registro } from './pages/auth/Registro'
 import { RecuperarContrasena } from './pages/auth/RecuperarContrasena'
 import { CerrarSesion } from './pages/CerrarSesion'
+import { CrearEmpresa } from './pages/onboarding/CrearEmpresa'
+import { SeleccionarPlan } from './pages/onboarding/SeleccionarPlan'
+import { EstadoOnboarding } from './pages/onboarding/EstadoOnboarding'
 import { RequerirRol } from './components/route/RequerirRol'
 import { t } from './i18n/es'
 
@@ -42,6 +45,9 @@ export function App() {
             <Route path="configuracion" element={<PaginaPlaceholder titulo={t.configuracion} descripcion={t.bienvenido} />} />
             <Route path="ayuda" element={<PaginaPlaceholder titulo={t.ayuda} descripcion={t.bienvenido} />} />
             <Route path="perfil" element={<PaginaPlaceholder titulo={t.perfil} descripcion={t.bienvenido} />} />
+            <Route path="crear-empresa" element={<CrearEmpresa />} />
+            <Route path="seleccionar-plan/:empresaId" element={<SeleccionarPlan />} />
+            <Route path="estado-onboarding/:empresaId" element={<EstadoOnboarding />} />
           </Route>
         </Route>
 
