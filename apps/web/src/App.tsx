@@ -9,6 +9,9 @@ import { CerrarSesion } from './pages/CerrarSesion'
 import { CrearEmpresa } from './pages/onboarding/CrearEmpresa'
 import { SeleccionarPlan } from './pages/onboarding/SeleccionarPlan'
 import { EstadoOnboarding } from './pages/onboarding/EstadoOnboarding'
+import { Sucursales } from './pages/sucursal/Sucursales'
+import { Zonas } from './pages/sucursal/Zonas'
+import { MapaEspacios } from './pages/sucursal/MapaEspacios'
 import { RequerirRol } from './components/route/RequerirRol'
 import { t } from './i18n/es'
 
@@ -33,7 +36,9 @@ export function App() {
             <Route path="vehiculos" element={<PaginaPlaceholder titulo={t.vehiculosDentro} descripcion={t.bienvenido} />} />
             <Route path="historial" element={<PaginaPlaceholder titulo={t.historial} descripcion={t.bienvenido} />} />
             <Route path="pagos" element={<PaginaPlaceholder titulo={t.pagos} descripcion={t.bienvenido} />} />
-            <Route path="sucursales" element={<PaginaPlaceholder titulo={t.sucursales} descripcion={t.bienvenido} />} />
+            <Route path="sucursales" element={<Sucursales />} />
+            <Route path="sucursales/:id/zonas" element={<Zonas />} />
+            <Route path="sucursales/:id/mapa" element={<MapaEspacios />} />
             <Route path="zonas" element={<PaginaPlaceholder titulo={t.zonas} descripcion={t.bienvenido} />} />
             <Route path="espacios" element={<PaginaPlaceholder titulo={t.espacios} descripcion={t.bienvenido} />} />
             <Route path="tarifas" element={<PaginaPlaceholder titulo={t.tarifas} descripcion={t.bienvenido} />} />

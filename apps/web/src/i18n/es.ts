@@ -136,6 +136,7 @@ export const t = {
   exportarReporte: 'Exportar reporte',
   confirmar: 'Confirmar',
   nuevo: 'Nuevo',
+  acciones: 'Acciones',
 
   // Mensajes de validación (sección 52)
   campoObligatorio: 'Este campo es obligatorio',
@@ -158,6 +159,47 @@ export const t = {
   recuperacionTitulo: 'Recuperar contraseña',
   recuperacionEnviado:
     'Si el correo está registrado, recibirás un enlace para restablecer tu contraseña.',
+
+  // Sucursales, zonas y espacios (Fase 4)
+  crearSucursal: 'Crear sucursal',
+  editarSucursal: 'Editar sucursal',
+  nuevaSucursal: 'Nueva sucursal',
+  listaSucursales: 'Lista de sucursales',
+  sucursalSubtitulo: 'Administra las sucursales de tu empresa.',
+  nombreSucursal: 'Nombre de la sucursal',
+  direccion: 'Dirección',
+  horario: 'Horario',
+  capacidad: 'Capacidad',
+  espaciosDeSucursal: 'Espacios',
+  zonasDeSucursal: 'Zonas',
+  detalleSucursal: 'Detalle de la sucursal',
+  verZonas: 'Ver zonas',
+  verMapa: 'Ver mapa',
+  sinSucursales: 'Aún no tienes sucursales registradas.',
+  sucursalCreada: 'Sucursal creada correctamente.',
+  sucursalActualizada: 'Sucursal actualizada correctamente.',
+  secuenciaSucursales: 'Ver sucursales',
+
+  crearZona: 'Crear zona',
+  editarZona: 'Editar zona',
+  nombreZona: 'Nombre de la zona',
+  listaZonas: 'Lista de zonas',
+  zonasSubtitulo: 'Organiza los espacios en zonas dentro de la sucursal.',
+  sinZonas: 'Aún no hay zonas en esta sucursal.',
+  zonaCreada: 'Zona creada correctamente.',
+  zonaActualizada: 'Zona actualizada correctamente.',
+
+  agregarEspacios: 'Agregar espacios',
+  cantidadEspacios: 'Cantidad de espacios',
+  codigoInicio: 'Código inicial',
+  tipoVehiculo: 'Tipo de vehículo',
+  espaciosSubtitulo: 'Genera uno o varios espacios para esta zona.',
+  sinEspacios: 'Esta zona aún no tiene espacios.',
+  verEspacios: 'Ver espacios',
+  espaciosCreados: 'Espacios creados correctamente.',
+  enZona: 'en',
+  estadoActual: 'Estado actual',
+  cambiarEstado: 'Cambiar estado',
 } as const
 
 export type Etiqueta = keyof typeof t
