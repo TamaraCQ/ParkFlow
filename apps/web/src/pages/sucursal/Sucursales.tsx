@@ -170,6 +170,9 @@ export function Sucursales() {
                   <Link to={`/admin/sucursales/${s.id}/mapa`} className="text-turquesa hover:underline">
                     {t.verMapa}
                   </Link>
+                  <Link to={`/admin/sucursales/${s.id}/tarifas`} className="text-turquesa hover:underline">
+                    {t.tarifas}
+                  </Link>
                   <BotonPrimario variante="secundario" onClick={() => abrirEdicion(s)}>
                     {t.editar}
                   </BotonPrimario>

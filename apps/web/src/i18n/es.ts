@@ -200,6 +200,29 @@ export const t = {
   enZona: 'en',
   estadoActual: 'Estado actual',
   cambiarEstado: 'Cambiar estado',
+
+  // Tarifas (Fase 5)
+  crearTarifa: 'Crear tarifa',
+  editarTarifa: 'Editar tarifa',
+  listaTarifas: 'Lista de tarifas',
+  tarifasSubtitulo: 'Define las tarifas de cobro de esta sucursal.',
+  nombreTarifa: 'Nombre de la tarifa',
+  montoTarifa: 'Monto',
+  toleranciaMinutos: 'Tolerancia (minutos)',
+  tipoCalculo: 'Tipo de cálculo',
+  tarifaCreada: 'Tarifa creada correctamente.',
+  tarifaActualizada: 'Tarifa actualizada correctamente.',
+  tarifaDesactivada: 'Tarifa desactivada correctamente.',
+  sinTarifas: 'Aún no hay tarifas para esta sucursal.',
+  tarifaActiva: 'Activa',
+  tarifaInactiva: 'Inactiva',
+  desactivarTarifa: 'Desactivar',
+  confirmarDesactivarTarifa: '¿Deseas desactivar esta tarifa?',
+  tarifaDuplicada:
+    'Ya existe una tarifa activa para este tipo de vehículo y forma de cálculo. Puedes desactivarla o reemplazarla.',
+  reemplazarTarifaActiva: 'Ya existe una tarifa activa equivalente. ¿Deseas reemplazarla?',
+  reemplazar: 'Reemplazar',
+  verTarifas: 'Ver tarifas',
 } as const
 
 export type Etiqueta = keyof typeof t

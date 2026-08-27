@@ -12,6 +12,7 @@ import { EstadoOnboarding } from './pages/onboarding/EstadoOnboarding'
 import { Sucursales } from './pages/sucursal/Sucursales'
 import { Zonas } from './pages/sucursal/Zonas'
 import { MapaEspacios } from './pages/sucursal/MapaEspacios'
+import { Tarifas } from './pages/tarifa/Tarifas'
 import { RequerirRol } from './components/route/RequerirRol'
 import { t } from './i18n/es'
 
@@ -39,6 +40,7 @@ export function App() {
             <Route path="sucursales" element={<Sucursales />} />
             <Route path="sucursales/:id/zonas" element={<Zonas />} />
             <Route path="sucursales/:id/mapa" element={<MapaEspacios />} />
+            <Route path="sucursales/:id/tarifas" element={<Tarifas />} />
             <Route path="zonas" element={<PaginaPlaceholder titulo={t.zonas} descripcion={t.bienvenido} />} />
             <Route path="espacios" element={<PaginaPlaceholder titulo={t.espacios} descripcion={t.bienvenido} />} />
             <Route path="tarifas" element={<PaginaPlaceholder titulo={t.tarifas} descripcion={t.bienvenido} />} />
