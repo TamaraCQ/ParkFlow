@@ -1,19 +1,38 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { useNavigate, Link } from 'react-router-dom'
 import { t } from '../../i18n/es'
 import { CampoFormulario, BotonPrimario } from '../../components/ui'
+import { useAuth } from '../../auth/auth-context'
+import { ErrorApiCliente } from '../../lib/api'
+import { rutaInicioPorRol } from '../../auth/rutas'
 
 /**
  * Página de inicio de sesión (sección 27).
- * Mostrará: ParkFlow, slogan, correo, contraseña, recordarme.
  */
 export function InicioSesion() {
+  const { iniciarSesion, cargando, usuario } = useAuth()
+  const navegar = useNavigate()
   const [error, setError] = useState<string | undefined>()
 
-  function manejarEnvio(e: FormEvent) {
+  async function manejarEnvio(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    // Validación y autenticación se implementan en la Fase 2 (autenticación).
     setError(undefined)
+    const datos = new FormData(e.currentTarget)
+    try {
+      await iniciarSesion({
+        correo: String(datos.get('correo') ?? ''),
+        contrasena: String(datos.get('contrasena') ?? ''),
+      })
+      const inicio = usuario ? rutaInicioPorRol[usuario.rol] : '/admin'
+      navegar(inicio, { replace: true })
+    } catch (err) {
+      if (err instanceof ErrorApiCliente) {
+        setError(err.message)
+      } else {
+        setError(t.errorCarga)
+      }
+    }
   }
 
   return (
@@ -41,6 +60,7 @@ export function InicioSesion() {
               autoComplete="email"
               etiqueta={t.correoElectronico}
               placeholder="nombre@empresa.com"
+              required
             />
             <CampoFormulario
               name="contrasena"
@@ -48,6 +68,7 @@ export function InicioSesion() {
               autoComplete="current-password"
               etiqueta={t.contrasena}
               placeholder="••••••••"
+              required
             />
           </div>
 
@@ -56,22 +77,22 @@ export function InicioSesion() {
               <input type="checkbox" name="recordarme" className="rounded border-borde" />
               {t.recordarme}
             </label>
-            <a href="#" className="text-sm text-turquesa hover:underline">
+            <Link to="/recuperar-contrasena" className="text-sm text-turquesa hover:underline">
               {t.olvidasteContrasena}
-            </a>
+            </Link>
           </div>
 
-          {error && <p className="mt-4 text-sm text-estado-ocupado">{error}</p>}
+          {error && <p className="mt-4 text-sm text-estado-ocupado" role="alert">{error}</p>}
 
-          <BotonPrimario type="submit" className="mt-6 w-full">
+          <BotonPrimario type="submit" className="mt-6 w-full" disabled={cargando}>
             {t.iniciarSesion}
           </BotonPrimario>
 
           <p className="mt-4 text-center text-sm text-texto-secundario">
             ¿No tienes cuenta?{' '}
-            <a href="#" className="font-semibold text-turquesa hover:underline">
+            <Link to="/registro" className="font-semibold text-turquesa hover:underline">
               {t.crearUnaCuenta}
-            </a>
+            </Link>
           </p>
         </form>
       </div>

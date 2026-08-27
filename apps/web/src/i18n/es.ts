@@ -131,6 +131,9 @@ export const t = {
   permanencia: 'Permanencia',
   registroActividad: 'Registro de actividad',
   loginTitulo: 'Inicio de sesión',
+  recuperacionTitulo: 'Recuperar contraseña',
+  recuperacionEnviado:
+    'Si el correo está registrado, recibirás un enlace para restablecer tu contraseña.',
 } as const
 
 export type Etiqueta = keyof typeof t
