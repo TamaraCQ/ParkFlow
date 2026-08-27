@@ -13,6 +13,7 @@ export interface ResultadoSesion {
     correo: string
     rol: Rol
     empresaId?: string
+    sucursalId?: string
   }
 }
 
@@ -51,6 +52,7 @@ export function crearServicioAuth(repo: RepositorioUsuario) {
         correo: usuario.correo,
         rol: usuario.rol,
         empresaId: usuario.empresaId,
+        sucursalId: usuario.sucursalId,
       },
     }
   }

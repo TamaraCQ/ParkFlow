@@ -6,11 +6,13 @@ import { crearAuthRouter } from './routes/auth'
 import { onboardingRouter } from './routes/onboarding'
 import { sucursalRouter, zonaRouter, espacioRouter } from './routes/sucursal'
 import { tarifaRouter } from './routes/tarifa'
+import { estanciaRouter } from './routes/estancia'
 import { autenticar } from './auth/middleware'
 import { ErrorAutenticacion } from './auth/errores'
 import { ErrorOnboarding } from './onboarding/errores'
 import { ErrorSucursal } from './sucursal/errores'
 import { ErrorTarifa } from './tarifa/errores'
+import { ErrorEstancia } from './estancia/errores'
 import { contexto, type Contexto } from './contexto'
 
 export interface OpcionesApp {
@@ -32,6 +34,7 @@ export function crearApp(opciones: OpcionesApp = {}) {
   app.use('/api/zonas', zonaRouter)
   app.use('/api/espacios', espacioRouter)
   app.use('/api/tarifas', tarifaRouter)
+  app.use('/api/estancias', estanciaRouter)
 
   // Ruta protegida de ejemplo: devuelve el usuario autenticado.
   app.get('/api/usuario/actual', autenticar, (req, res) => {
@@ -56,6 +59,11 @@ export function crearApp(opciones: OpcionesApp = {}) {
       })
     }
     if (err instanceof ErrorTarifa) {
+      return res.status(err.status).json({
+        error: { codigo: err.codigo, mensaje: err.message },
+      })
+    }
+    if (err instanceof ErrorEstancia) {
       return res.status(err.status).json({
         error: { codigo: err.codigo, mensaje: err.message },
       })
