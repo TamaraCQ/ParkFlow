@@ -1,0 +1,177 @@
+import type { Rol, EstadoEspacio, EstadoSuscripcion, TipoVehiculo, TipoCalculoTarifa } from '../domain/types'
+
+/**
+ * Textos oficiales en español (sección 18-19 del documento).
+ *
+ * Este módulo es la única fuente de verdad para los textos visibles,
+ * garantizando que toda la interfaz esté en español y sea consistente.
+ */
+export const t = {
+  // Marca
+  appNombre: 'ParkFlow',
+  appSubtitulo: 'Gestión de estacionamientos',
+  superAdminSubtitulo: 'Administración de la plataforma',
+
+  // Secciones del NAV
+  seccionOperacion: 'Operación',
+  seccionEstacionamiento: 'Estacionamiento',
+  seccionAdministracion: 'Administración',
+  seccionCuenta: 'Cuenta',
+
+  // Navegación administrativa
+  panelPrincipal: 'Panel principal',
+  vehiculosDentro: 'Vehículos dentro',
+  historial: 'Historial',
+  pagos: 'Pagos',
+  sucursales: 'Sucursales',
+  zonas: 'Zonas',
+  espacios: 'Espacios',
+  mapaEspacios: 'Mapa de espacios',
+  tarifas: 'Tarifas',
+  usuarios: 'Usuarios',
+  turnosYCaja: 'Turnos y caja',
+  reportes: 'Reportes',
+  auditoria: 'Auditoría',
+  miSuscripcion: 'Mi suscripción',
+  configuracion: 'Configuración',
+  ayuda: 'Ayuda',
+  perfil: 'Perfil',
+  cerrarSesion: 'Cerrar sesión',
+
+  // Navegación operador
+  registrarEntrada: 'Registrar entrada',
+  registrarSalida: 'Registrar salida',
+  historialDelTurno: 'Historial del turno',
+  caja: 'Caja',
+
+  // Navegación superadmin
+  empresas: 'Empresas',
+  planes: 'Planes',
+  suscripciones: 'Suscripciones',
+  soporte: 'Soporte',
+
+  // Autenticación (sección 27)
+  gestionaSlogan: 'Gestiona tu estacionamiento de forma simple y eficiente.',
+  correoElectronico: 'Correo electrónico',
+  contrasena: 'Contraseña',
+  recordarme: 'Recordarme',
+  iniciarSesion: 'Iniciar sesión',
+  olvidasteContrasena: '¿Olvidaste tu contraseña?',
+  crearUnaCuenta: 'Crear una cuenta',
+  nombre: 'Nombre',
+  apellido: 'Apellido',
+  confirmarContrasena: 'Confirmar contraseña',
+  enviarEnlace: 'Enviar enlace de recuperación',
+  bienvenido: 'Bienvenido a ParkFlow',
+
+  // Onboarding (sección 28)
+  nombreComercial: 'Nombre comercial',
+  razonSocial: 'Razón social',
+  ruc: 'RUC',
+  telefono: 'Teléfono',
+  direccionFiscal: 'Dirección fiscal',
+  seleccionarPlan: 'Seleccionar plan',
+  planBasico: 'Básico',
+  planProfesional: 'Profesional',
+  planPremium: 'Premium',
+  empresaCreada: 'Empresa creada',
+  planSeleccionado: 'Plan seleccionado',
+  crearPrimeraSucursal: 'Crear primera sucursal',
+  crearZonas: 'Crear zonas',
+  crearEspacios: 'Crear espacios',
+  configurarTarifas: 'Configurar tarifas',
+  crearPrimerOperador: 'Crear primer operador',
+
+  // Estados (sección 22-24)
+  disponible: 'Disponible',
+  ocupado: 'Ocupado',
+  reservado: 'Reservado',
+  fueraDeServicio: 'Fuera de servicio',
+  activo: 'Activo',
+  inactivo: 'Inactivo',
+
+  // Suscripción
+  pruebaGratuita: 'Prueba gratuita',
+  activa: 'Activa',
+  pagoPendiente: 'Pago pendiente',
+  suspendida: 'Suspendida',
+  cancelada: 'Cancelada',
+
+  // Estados de UI (sección 56)
+  cargando: 'Cargando…',
+  sinResultados: 'No se encontraron resultados',
+  sinDatos: 'Aún no hay datos disponibles',
+  errorCarga: 'No se pudo cargar la información. Inténtalo nuevamente.',
+  sinPermisos: 'No tienes permisos para ver esta sección',
+  guardar: 'Guardar',
+  cancelar: 'Cancelar',
+  crear: 'Crear',
+  editar: 'Editar',
+  eliminar: 'Eliminar',
+  buscar: 'Buscar',
+  exportarReporte: 'Exportar reporte',
+  confirmar: 'Confirmar',
+  nuevo: 'Nuevo',
+
+  // Mensajes de validación (sección 52)
+  campoObligatorio: 'Este campo es obligatorio',
+  correoInvalido: 'Ingresa un correo electrónico válido',
+  contrasenaInsegura: 'La contraseña debe tener al menos 8 caracteres',
+  rucInvalido: 'Ingresa un RUC válido de 11 dígitos',
+  placaInvalida: 'Ingresa una placa válida',
+  espacioDuplicado: 'Ya existe un espacio con este código',
+  placaActivaDuplicada: 'Este vehículo ya se encuentra dentro del estacionamiento.',
+  espacioOcupado: 'El espacio seleccionado ya está ocupado',
+  espacioFueraServicio: 'El espacio está fuera de servicio',
+  turnoCerrado: 'El turno se encuentra cerrado',
+  pagoPendienteError: 'No se puede autorizar la salida porque existe un pago pendiente.',
+  estacionamientoLleno: 'No hay espacios disponibles en este momento.',
+
+  // Autenticación / historial
+  permanencia: 'Permanencia',
+  registroActividad: 'Registro de actividad',
+  loginTitulo: 'Inicio de sesión',
+} as const
+
+export type Etiqueta = keyof typeof t
+
+/** Etiquetas legibles para roles. */
+export const rolEtiqueta: Record<Rol, string> = {
+  SUPERADMIN: 'Superadministrador',
+  ADMINISTRADOR: 'Administrador',
+  OPERADOR: 'Operador',
+}
+
+/** Etiquetas legibles para estados de espacios. */
+export const estadoEspacioEtiqueta: Record<EstadoEspacio, string> = {
+  disponible: t.disponible,
+  ocupado: t.ocupado,
+  reservado: t.reservado,
+  fuera_de_servicio: t.fueraDeServicio,
+}
+
+/** Etiquetas legibles para estados de suscripción. */
+export const estadoSuscripcionEtiqueta: Record<EstadoSuscripcion, string> = {
+  prueba: t.pruebaGratuita,
+  activa: t.activa,
+  pago_pendiente: t.pagoPendiente,
+  suspendida: t.suspendida,
+  cancelada: t.cancelada,
+}
+
+/** Etiquetas legibles para tipos de vehículo. */
+export const tipoVehiculoEtiqueta: Record<TipoVehiculo, string> = {
+  automovil: 'Automóvil',
+  moto: 'Moto',
+  camioneta: 'Camioneta',
+  otro: 'Otro',
+}
+
+/** Etiquetas legibles para tipos de cálculo de tarifa. */
+export const tipoCalculoTarifaEtiqueta: Record<TipoCalculoTarifa, string> = {
+  por_minuto: 'Por minuto',
+  por_hora: 'Por hora',
+  por_hora_iniciada: 'Por hora iniciada',
+  por_bloques: 'Por bloques',
+  tarifa_plana: 'Tarifa plana',
+}

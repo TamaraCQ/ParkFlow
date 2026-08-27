@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Hanken Grotesk', system-ui, sans-serif;
+  background-color: #f8fafb;
+  color: #172a35;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Enfoque visible para accesibilidad (sección 58). */
+:focus-visible {
+  outline: 2px solid #2ba6a0;
+  outline-offset: 2px;
+}
