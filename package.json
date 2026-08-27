@@ -1,0 +1,19 @@
+{
+  "name": "parkflow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ParkFlow — Plataforma SaaS multiempresa para la gestión integral de estacionamientos comerciales",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@parkflow/web",
+    "build": "npm run build --workspace=@parkflow/web",
+    "lint": "npm run lint --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test --workspaces"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
