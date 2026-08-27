@@ -34,11 +34,15 @@ Diseño de la API REST (implementada progresivamente a partir de la fase de aute
 
 ## Endpoints previstos (por fase)
 
-### Autenticación (Fase 2)
-- `POST /api/auth/iniciar-sesion`
-- `POST /api/auth/registro`
-- `POST /api/auth/recuperar-contrasena`
-- `POST /api/auth/cerrar-sesion`
+### Autenticación (Fase 2) — implementado
+- `POST /api/auth/iniciar-sesion` — devuelve `{ token, usuario }`.
+- `POST /api/auth/registro` — crea cuenta y devuelve `{ token, usuario }`.
+- `POST /api/auth/recuperar-contrasena` — solicita recuperación (envío real de correo en fases posteriores).
+- `POST /api/auth/cerrar-sesion` — cierra sesión (el cliente descarta el token).
+- `GET /api/auth/yo` — (protegido) devuelve el usuario autenticado.
+- `GET /api/usuario/actual` — (protegido, ejemplo) devuelve el payload JWT.
+
+Validación con zod y mensajes en español; contraseñas con hash bcrypt; tokens JWT firmados.
 
 ### Onboarding (Fase 3)
 - `POST /api/onboarding/empresa` (crea empresa + suscripción de prueba)
