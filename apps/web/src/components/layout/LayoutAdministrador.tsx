@@ -11,6 +11,7 @@ const seccionesAdmin: SeccionNav[] = [
   {
     titulo: t.seccionOperacion,
     items: [
+      { etiqueta: t.operacion, ruta: '/admin/operacion', icono: '↕' },
       { etiqueta: t.vehiculosDentro, ruta: '/admin/vehiculos', icono: '🚗' },
       { etiqueta: t.historial, ruta: '/admin/historial', icono: '🕒' },
       { etiqueta: t.pagos, ruta: '/admin/pagos', icono: '💳' },

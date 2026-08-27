@@ -8,6 +8,7 @@ export interface UsuarioSesion {
   correo: string
   rol: Rol
   empresaId?: string
+  sucursalId?: string
 }
 
 export interface ResultadoSesion {

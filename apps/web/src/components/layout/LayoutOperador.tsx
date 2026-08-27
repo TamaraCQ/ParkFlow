@@ -10,6 +10,7 @@ const seccionesOperador: SeccionNav[] = [
   },
   {
     items: [
+      { etiqueta: t.operacion, ruta: '/operador/operacion', icono: '↕' },
       { etiqueta: t.registrarEntrada, ruta: '/operador/entrada', icono: '⬆️' },
       { etiqueta: t.registrarSalida, ruta: '/operador/salida', icono: '⬇️' },
       { etiqueta: t.vehiculosDentro, ruta: '/operador/vehiculos', icono: '🚗' },
