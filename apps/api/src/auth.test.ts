@@ -1,10 +1,17 @@
 import { describe, it, expect } from 'vitest'
 import request from 'supertest'
 import { crearApp } from './app'
+import { crearContexto } from './contexto'
+import { RepositorioUsuarioMemoria } from './auth/repositorio-usuario'
+
+/** Crea una app aislada con repositorio en memoria (sin depender de la BD). */
+function crearAppPrueba() {
+  return crearApp({ contexto: crearContexto(new RepositorioUsuarioMemoria()) })
+}
 
 describe('Autenticación', () => {
   it('inicia sesión con credenciales válidas y devuelve token y usuario', async () => {
-    const app = crearApp()
+    const app = crearAppPrueba()
     const res = await request(app)
       .post('/api/auth/iniciar-sesion')
       .send({ correo: 'carlos.mendoza@parkingcentral.pe', contrasena: 'parkflow2026' })
@@ -15,7 +22,7 @@ describe('Autenticación', () => {
   })
 
   it('rechaza credenciales inválidas', async () => {
-    const app = crearApp()
+    const app = crearAppPrueba()
     const res = await request(app)
       .post('/api/auth/iniciar-sesion')
       .send({ correo: 'carlos.mendoza@parkingcentral.pe', contrasena: 'incorrecta' })
@@ -24,7 +31,7 @@ describe('Autenticación', () => {
   })
 
   it('valida el correo en el inicio de sesión', async () => {
-    const app = crearApp()
+    const app = crearAppPrueba()
     const res = await request(app)
       .post('/api/auth/iniciar-sesion')
       .send({ correo: 'correo-invalido', contrasena: 'parkflow2026' })
@@ -33,7 +40,7 @@ describe('Autenticación', () => {
   })
 
   it('valida la longitud de la contraseña en el registro', async () => {
-    const app = crearApp()
+    const app = crearAppPrueba()
     const res = await request(app)
       .post('/api/auth/registro')
       .send({
@@ -48,7 +55,7 @@ describe('Autenticación', () => {
   })
 
   it('rechaza registro con contraseñas que no coinciden', async () => {
-    const app = crearApp()
+    const app = crearAppPrueba()
     const res = await request(app)
       .post('/api/auth/registro')
       .send({
@@ -62,7 +69,7 @@ describe('Autenticación', () => {
   })
 
   it('registra un nuevo usuario y devuelve token', async () => {
-    const app = crearApp()
+    const app = crearAppPrueba()
     const res = await request(app)
       .post('/api/auth/registro')
       .send({
@@ -77,7 +84,7 @@ describe('Autenticación', () => {
   })
 
   it('rechaza correo duplicado al registrar', async () => {
-    const app = crearApp()
+    const app = crearAppPrueba()
     const payload = {
       nombre: 'Duplicado',
       apellido: 'Test',
@@ -94,13 +101,13 @@ describe('Autenticación', () => {
 
 describe('Protección de rutas', () => {
   it('rechaza acceso sin token', async () => {
-    const app = crearApp()
+    const app = crearAppPrueba()
     const res = await request(app).get('/api/usuario/actual')
     expect(res.status).toBe(401)
   })
 
   it('rechaza token inválido', async () => {
-    const app = crearApp()
+    const app = crearAppPrueba()
     const res = await request(app)
       .get('/api/usuario/actual')
       .set('Authorization', 'Bearer token-invalido')
@@ -109,7 +116,7 @@ describe('Protección de rutas', () => {
   })
 
   it('acepta acceso con token válido', async () => {
-    const app = crearApp()
+    const app = crearAppPrueba()
     const login = await request(app)
       .post('/api/auth/iniciar-sesion')
       .send({ correo: 'carlos.mendoza@parkingcentral.pe', contrasena: 'parkflow2026' })

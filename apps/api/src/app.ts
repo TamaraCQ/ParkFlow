@@ -1,23 +1,29 @@
 import express from 'express'
-import type { Express, Request, Response, NextFunction } from 'express'
+import type { Request, Response, NextFunction } from 'express'
 import cors from 'cors'
 import { healthRouter } from './routes/health'
-import { authRouter } from './routes/auth'
+import { crearAuthRouter } from './routes/auth'
+import { onboardingRouter } from './routes/onboarding'
 import { autenticar } from './auth/middleware'
 import { ErrorAutenticacion } from './auth/errores'
+import { ErrorOnboarding } from './onboarding/errores'
+import { contexto, type Contexto } from './contexto'
 
-/**
- * Crea la aplicación Express de ParkFlow.
- * Incluye autenticación (Fase 2) sobre la fundación del proyecto.
- */
-export function crearApp(): Express {
+export interface OpcionesApp {
+  contexto?: Contexto
+}
+
+/** Crea la aplicación Express de ParkFlow. */
+export function crearApp(opciones: OpcionesApp = {}) {
+  const ctx = opciones.contexto ?? contexto
   const app = express()
 
   app.use(cors())
   app.use(express.json())
 
   app.use('/api', healthRouter)
-  app.use('/api/auth', authRouter)
+  app.use('/api/auth', crearAuthRouter(ctx))
+  app.use('/api/onboarding', onboardingRouter)
 
   // Ruta protegida de ejemplo: devuelve el usuario autenticado.
   app.get('/api/usuario/actual', autenticar, (req, res) => {
@@ -27,6 +33,11 @@ export function crearApp(): Express {
   // Manejo centralizado de errores.
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (err instanceof ErrorAutenticacion) {
+      return res.status(err.status).json({
+        error: { codigo: err.codigo, mensaje: err.message },
+      })
+    }
+    if (err instanceof ErrorOnboarding) {
       return res.status(err.status).json({
         error: { codigo: err.codigo, mensaje: err.message },
       })
