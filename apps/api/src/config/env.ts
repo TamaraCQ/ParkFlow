@@ -8,4 +8,5 @@ export const env = {
   // Secreto para firmar los JWT. En producción debe proveerse vía entorno.
   jwtSecret: process.env.JWT_SECRET ?? 'parkflow_dev_secret_no_usar_en_produccion',
   jwtExpiraEn: process.env.JWT_EXPIRA_EN ?? '8h',
+  databaseUrl: process.env.DATABASE_URL ?? 'postgresql://parkflow:parkflow_dev_password@localhost:5433/parkflow',
 }
