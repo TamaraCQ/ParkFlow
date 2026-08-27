@@ -4,9 +4,11 @@ import cors from 'cors'
 import { healthRouter } from './routes/health'
 import { crearAuthRouter } from './routes/auth'
 import { onboardingRouter } from './routes/onboarding'
+import { sucursalRouter, zonaRouter, espacioRouter } from './routes/sucursal'
 import { autenticar } from './auth/middleware'
 import { ErrorAutenticacion } from './auth/errores'
 import { ErrorOnboarding } from './onboarding/errores'
+import { ErrorSucursal } from './sucursal/errores'
 import { contexto, type Contexto } from './contexto'
 
 export interface OpcionesApp {
@@ -24,6 +26,9 @@ export function crearApp(opciones: OpcionesApp = {}) {
   app.use('/api', healthRouter)
   app.use('/api/auth', crearAuthRouter(ctx))
   app.use('/api/onboarding', onboardingRouter)
+  app.use('/api/sucursales', sucursalRouter)
+  app.use('/api/zonas', zonaRouter)
+  app.use('/api/espacios', espacioRouter)
 
   // Ruta protegida de ejemplo: devuelve el usuario autenticado.
   app.get('/api/usuario/actual', autenticar, (req, res) => {
@@ -38,6 +43,11 @@ export function crearApp(opciones: OpcionesApp = {}) {
       })
     }
     if (err instanceof ErrorOnboarding) {
+      return res.status(err.status).json({
+        error: { codigo: err.codigo, mensaje: err.message },
+      })
+    }
+    if (err instanceof ErrorSucursal) {
       return res.status(err.status).json({
         error: { codigo: err.codigo, mensaje: err.message },
       })
