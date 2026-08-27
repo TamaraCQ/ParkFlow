@@ -42,7 +42,9 @@ export class RepositorioUsuarioMemoria implements RepositorioUsuario {
       nombre: 'Carlos',
       apellido: 'Mendoza',
       correo: 'carlos.mendoza@parkingcentral.pe',
-      contrasenaHash: '', // se fija de forma asíncrona
+      // Contraseña de demostración: parkflow2026 (hash precomputado síncrono).
+      contrasenaHash:
+        '$2b$10$cxZE3xUtq1nOcKes6VLXouuVSGOpFS1IO8gxUF7l/gPdpUm1Y9XD.',
       rol: 'ADMINISTRADOR',
       empresaId: 'empresa-demo',
       sucursalId: 'sucursal-demo',
@@ -52,10 +54,6 @@ export class RepositorioUsuarioMemoria implements RepositorioUsuario {
     }
     this.usuarios.set(id, usuario)
     this.porCorreo.set(usuario.correo, id)
-    // Contraseña de demostración: parkflow2026
-    void hashContrasena('parkflow2026').then((h) => {
-      usuario.contrasenaHash = h
-    })
   }
 
   async buscarPorCorreo(correo: string): Promise<Usuario | undefined> {

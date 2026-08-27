@@ -5,10 +5,12 @@ import { healthRouter } from './routes/health'
 import { crearAuthRouter } from './routes/auth'
 import { onboardingRouter } from './routes/onboarding'
 import { sucursalRouter, zonaRouter, espacioRouter } from './routes/sucursal'
+import { tarifaRouter } from './routes/tarifa'
 import { autenticar } from './auth/middleware'
 import { ErrorAutenticacion } from './auth/errores'
 import { ErrorOnboarding } from './onboarding/errores'
 import { ErrorSucursal } from './sucursal/errores'
+import { ErrorTarifa } from './tarifa/errores'
 import { contexto, type Contexto } from './contexto'
 
 export interface OpcionesApp {
@@ -29,6 +31,7 @@ export function crearApp(opciones: OpcionesApp = {}) {
   app.use('/api/sucursales', sucursalRouter)
   app.use('/api/zonas', zonaRouter)
   app.use('/api/espacios', espacioRouter)
+  app.use('/api/tarifas', tarifaRouter)
 
   // Ruta protegida de ejemplo: devuelve el usuario autenticado.
   app.get('/api/usuario/actual', autenticar, (req, res) => {
@@ -48,6 +51,11 @@ export function crearApp(opciones: OpcionesApp = {}) {
       })
     }
     if (err instanceof ErrorSucursal) {
+      return res.status(err.status).json({
+        error: { codigo: err.codigo, mensaje: err.message },
+      })
+    }
+    if (err instanceof ErrorTarifa) {
       return res.status(err.status).json({
         error: { codigo: err.codigo, mensaje: err.message },
       })
