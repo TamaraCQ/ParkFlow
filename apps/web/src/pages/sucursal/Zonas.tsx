@@ -148,9 +148,6 @@ export function Zonas() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Link to="/admin/sucursales" className="text-sm text-turquesa hover:underline">
-            ← {t.secuenciaSucursales}
-          </Link>
           <h1 className="mt-1 text-2xl font-bold text-texto-principal">
             {t.listaZonas} {sucursal ? `· ${sucursal.nombre}` : ''}
           </h1>
