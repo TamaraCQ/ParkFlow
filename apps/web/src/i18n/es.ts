@@ -337,6 +337,22 @@ export const t = {
   camioneta: 'Camioneta',
   otroVehiculo: 'Otro',
   sinDatosReporte: 'No hay actividad ni espacios para los filtros seleccionados.',
+
+  // Auditoría (Fase 9)
+  auditoriaSubtitulo: 'Consulta las mutaciones exitosas y su contexto de ejecución.',
+  usuarioAuditoria: 'Usuario',
+  accionAuditoria: 'Acción',
+  moduloAuditoria: 'Módulo',
+  entidadAuditoria: 'Entidad',
+  todosModulos: 'Todos los módulos',
+  verDetalle: 'Ver detalle',
+  detalleAuditoria: 'Detalle de auditoría',
+  valorAnterior: 'Valor anterior',
+  valorNuevo: 'Valor nuevo',
+  valorNoDisponible: 'No disponible',
+  sinEventosAuditoria: 'No se encontraron eventos con los filtros indicados.',
+  empresa: 'Empresa',
+  plataforma: 'Plataforma',
 } as const
 
 export type Etiqueta = keyof typeof t

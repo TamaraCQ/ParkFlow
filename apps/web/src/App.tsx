@@ -17,6 +17,7 @@ import { Operacion } from './pages/estancia/Operacion'
 import { Caja } from './pages/caja/Caja'
 import { HistorialPagos } from './pages/caja/HistorialPagos'
 import { Reportes } from './pages/reporte/Reportes'
+import { Auditoria } from './pages/auditoria/Auditoria'
 import { RequerirRol } from './components/route/RequerirRol'
 import { t } from './i18n/es'
 
@@ -52,7 +53,7 @@ export function App() {
             <Route path="usuarios" element={<PaginaPlaceholder titulo={t.usuarios} descripcion={t.bienvenido} />} />
             <Route path="turnos" element={<Caja />} />
             <Route path="reportes" element={<Reportes />} />
-            <Route path="auditoria" element={<PaginaPlaceholder titulo={t.auditoria} descripcion={t.registroActividad} />} />
+            <Route path="auditoria" element={<Auditoria />} />
             <Route path="suscripcion" element={<PaginaPlaceholder titulo={t.miSuscripcion} descripcion={t.bienvenido} />} />
             <Route path="configuracion" element={<PaginaPlaceholder titulo={t.configuracion} descripcion={t.bienvenido} />} />
             <Route path="ayuda" element={<PaginaPlaceholder titulo={t.ayuda} descripcion={t.bienvenido} />} />
@@ -88,7 +89,7 @@ export function App() {
             <Route path="suscripciones" element={<PaginaPlaceholder titulo={t.suscripciones} descripcion={t.bienvenido} />} />
             <Route path="usuarios" element={<PaginaPlaceholder titulo={t.usuarios} descripcion={t.bienvenido} />} />
             <Route path="soporte" element={<PaginaPlaceholder titulo={t.soporte} descripcion={t.bienvenido} />} />
-            <Route path="auditoria" element={<PaginaPlaceholder titulo={t.auditoria} descripcion={t.registroActividad} />} />
+            <Route path="auditoria" element={<Auditoria />} />
             <Route path="configuracion" element={<PaginaPlaceholder titulo={t.configuracion} descripcion={t.bienvenido} />} />
             <Route path="perfil" element={<PaginaPlaceholder titulo={t.perfil} descripcion={t.bienvenido} />} />
           </Route>
