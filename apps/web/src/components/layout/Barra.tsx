@@ -123,6 +123,7 @@ interface LayoutBaseProps {
   subtitulo?: string
   usuarioNombre?: string
   rolEtiqueta?: string
+  selectorSucursal?: ReactNode
   children: ReactNode
 }
 
@@ -133,13 +134,16 @@ export function LayoutBase({
   subtitulo,
   usuarioNombre,
   rolEtiqueta,
+  selectorSucursal,
   children,
 }: LayoutBaseProps) {
   return (
     <div className="flex min-h-screen bg-fondo">
       <BarraLateral secciones={secciones} accionesInferiores={accionesInferiores} subtitulo={subtitulo} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <BarraSuperior usuarioNombre={usuarioNombre} rolEtiqueta={rolEtiqueta} />
+        <BarraSuperior usuarioNombre={usuarioNombre} rolEtiqueta={rolEtiqueta}>
+          {selectorSucursal}
+        </BarraSuperior>
         <main className="flex-1 overflow-y-auto p-6">{children}</main>
       </div>
     </div>
