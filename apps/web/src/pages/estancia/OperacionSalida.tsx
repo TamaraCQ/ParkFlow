@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { t } from '../../i18n/es'
@@ -8,6 +8,7 @@ import type { Estancia, ResultadoSalida } from '../../estancia/servicio'
 import { servicioEstancia } from '../../estancia/servicio'
 import { formatearDuracion, formatearFechaHora, formatearMoneda } from '../../estancia/etiquetas'
 import { tipoVehiculoEtiqueta } from '../../sucursal/etiquetas'
+import { servicioSucursal, type ZonaEnMapa } from '../../sucursal/servicio'
 import { servicioCaja, type MetodoPago } from '../../caja/servicio'
 import { metodoPagoEtiqueta } from '../../caja/etiquetas'
 import { useSucursal } from '../../sucursal/contexto-sucursal'
@@ -43,6 +44,24 @@ export function OperacionSalida() {
   const [montoRecibido, setMontoRecibido] = useState('')
   const [cobrando, setCobrando] = useState(false)
   const [comprobante, setComprobante] = useState<string | undefined>()
+  const [espaciosEnMapa, setEspaciosEnMapa] = useState<ZonaEnMapa[]>([])
+
+  const codigosPorEspacio = useMemo(() => {
+    const mapa = new Map<string, string>()
+    espaciosEnMapa.forEach((z) => z.espacios.forEach((e) => mapa.set(e.id, e.codigo)))
+    return mapa
+  }, [espaciosEnMapa])
+
+  useEffect(() => {
+    const token = obtenerToken()
+    if (!token || !sucursalId) return
+    servicioSucursal
+      .obtenerMapa(sucursalId, token)
+      .then(({ zonaEnMapa }) => setEspaciosEnMapa(zonaEnMapa))
+      .catch(() => {
+        /* sin mapa, el código de espacio se muestra como indistinto */
+      })
+  }, [sucursalId])
 
   async function buscar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -125,7 +144,7 @@ export function OperacionSalida() {
           ✓
         </div>
         <h1 className="mt-4 text-xl font-bold text-texto-principal">
-          {resultado?.montoCalculado ? t.salidaRegistradaComprobante : t.salidaRegistradaComprobante}
+          {t.salidaRegistradaComprobante}
         </h1>
         <dl className="mt-6 grid gap-3 rounded-lg bg-secundario p-4 text-sm text-left">
           <div className="flex justify-between">
@@ -232,7 +251,7 @@ export function OperacionSalida() {
               <dl className="grid gap-3 rounded-lg bg-secundario p-4 text-sm sm:grid-cols-2">
                 <ResumenFila etiqueta={t.placa} valor={estancia.placa} />
                 <ResumenFila etiqueta={t.tipoVehiculo} valor={tipoVehiculoEtiqueta[estancia.tipoVehiculo]} />
-                <ResumenFila etiqueta={t.espacioCodigo} valor="—" />
+                <ResumenFila etiqueta={t.espacioCodigo} valor={codigosPorEspacio.get(estancia.espacioId) ?? '—'} />
                 <ResumenFila etiqueta={t.entrada} valor={formatearFechaHora(estancia.entradaAt)} />
                 <ResumenFila
                   etiqueta={t.horaActual}
