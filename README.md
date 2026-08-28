@@ -49,7 +49,7 @@ Véase [docs/architecture.md](docs/architecture.md).
 
 - **Monorepo** con `npm workspaces`.
 - **`apps/web`**: aplicación frontend React + TypeScript + Vite, organizada en presentación, componentes compartidos, dominio y servicios.
-- **`apps/api`**: API REST Express + TypeScript (cumplirá el aislamiento multi-tenant en fases posteriores).
+- **`apps/api`**: API REST Express + TypeScript con Prisma, PostgreSQL, RBAC y aislamiento multi-tenant.
 
 ## Stack tecnológico
 
@@ -57,7 +57,7 @@ Véase [docs/architecture.md](docs/architecture.md).
 | --- | --- |
 | Frontend | React 18, TypeScript, Vite, React Router, Tailwind CSS |
 | Backend | Node.js, Express, TypeScript |
-| Base de datos (futuro) | PostgreSQL |
+| Base de datos | PostgreSQL 16, Prisma ORM |
 | Pruebas | Vitest, Testing Library, Supertest |
 | CI | GitHub Actions |
 
@@ -65,16 +65,22 @@ Véase [docs/architecture.md](docs/architecture.md).
 
 - Node.js >= 20
 - npm >= 10
+- Docker con Docker Compose
 
 ## Instalación
 
 ```bash
 npm install
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env
+docker compose up -d
+npm run db:deploy --workspace=@parkflow/api
+npm run db:seed --workspace=@parkflow/api
 ```
 
 ## Variables de entorno
 
-Copia los archivos de ejemplo y completa los valores (nunca comitees secretos):
+Copia los archivos de ejemplo y completa los valores locales (nunca comitees secretos). La conexión de desarrollo incluida coincide con `docker-compose.yml`:
 
 ```bash
 cp apps/api/.env.example apps/api/.env
@@ -83,13 +89,21 @@ cp apps/web/.env.example apps/web/.env
 
 ## Ejecución local
 
-```bash
-# Frontend (http://localhost:5173)
-npm run dev
+Levanta la base de datos con `docker compose up -d`. Para crear migraciones durante el desarrollo usa `npm run db:migrate --workspace=@parkflow/api`; en una base que solo debe aplicar migraciones existentes usa `npm run db:deploy --workspace=@parkflow/api`.
 
-# API (http://localhost:4000)
+Ejecuta la API y el frontend en dos terminales:
+
+```bash
+# Terminal 1: API en http://localhost:4000 (health: /api/health)
 npm run dev --workspace=@parkflow/api
+
+# Terminal 2: web en http://localhost:5173
+npm run dev --workspace=@parkflow/web
 ```
+
+Después del seed puedes iniciar sesión con la cuenta demo `carlos.mendoza@parkingcentral.pe` y la contraseña `parkflow2026`.
+
+Los módulos funcionales incluyen autenticación, onboarding, sucursales, zonas, espacios, tarifas, estancias (entrada/salida), turnos, pagos, reportes y auditoría.
 
 Comandos de calidad:
 
@@ -98,6 +112,7 @@ npm run lint
 npm run typecheck
 npm run test
 npm run build
+npm audit --omit=dev
 ```
 
 ## Estructura del proyecto
@@ -113,9 +128,8 @@ ParkFlow/
 │   │       ├── lib/          # Utilidades
 │   │       └── pages/        # Rutas por rol
 │   └── api/                  # Backend Express
-│       └── src/
-│           ├── config/
-│           └── routes/
+│       ├── prisma/            # Esquema, migraciones y seed
+│       └── src/               # Dominio, servicios, repositorios y rutas
 ├── docs/                     # Documentación técnica
 ├── .github/workflows/ci.yml  # Integración continua
 └── package.json

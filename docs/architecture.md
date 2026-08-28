@@ -11,7 +11,7 @@ El proyecto usa `npm workspaces` con dos aplicaciones:
 ```text
 apps/
 ├── web/   # Frontend React + TypeScript + Vite
-└── api/   # Backend Express + TypeScript + PostgreSQL (fases posteriores)
+└── api/   # Backend Express + TypeScript + Prisma + PostgreSQL
 ```
 
 ## Separación por responsabilidades (frontend)
@@ -29,7 +29,7 @@ src/
 
 ### Principios
 
-- **Presentación** separada del **dominio** y de los **servicios** (que consumen la API en fases posteriores).
+- **Presentación** separada del **dominio** y de los **servicios** que consumen la API.
 - **DRY**: los componentes de UI y los layouts se centralizan. Modificar la barra lateral una vez actualiza todas las páginas del rol.
 - **SOLID / KISS / Separation of Concerns**, evitando sobreingeniería.
 
@@ -37,11 +37,13 @@ src/
 
 Toda consulta relacionada con datos empresariales debe validar el `tenantId` (empresa) del usuario autenticado. Los recursos se resuelven siempre a través de su empresa y se rechaza cualquier intento de acceder a los datos de otra empresa aunque el usuario modifique `URL`, `ID`, `params`, `body` o `query string`.
 
-## Ruta de datos (fases posteriores)
+## Ruta de datos
 
 ```text
 Controlador (validación) → Servicio (lógica de negocio) → Repositorio/ORM (persistencia con restricción multi-tenant)
 ```
+
+Prisma implementa los repositorios sobre PostgreSQL. Las migraciones viven en `apps/api/prisma/migrations` y Docker Compose provee PostgreSQL 16 para desarrollo local.
 
 ## Seguridad transversal
 

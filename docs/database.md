@@ -1,6 +1,6 @@
 # Modelo de datos de ParkFlow
 
-Diseño conceptual de entidades (la implementación en PostgreSQL llega en fases posteriores).
+Modelo de entidades implementado en PostgreSQL mediante Prisma.
 
 ## Entidades
 

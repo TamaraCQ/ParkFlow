@@ -1,6 +1,6 @@
 # API de ParkFlow
 
-Diseño de la API REST (implementada progresivamente a partir de la fase de autenticación).
+Referencia concisa de la API REST implementada.
 
 ## Principios
 
@@ -15,24 +15,28 @@ Diseño de la API REST (implementada progresivamente a partir de la fase de aute
 
 ```json
 {
-  "datos": { },
-  "meta": { "pagina": 1, "porPagina": 20, "total": 120 }
+  "auditorias": [],
+  "page": 1,
+  "limite": 20,
+  "total": 0
 }
 ```
+
+Cada endpoint usa una clave descriptiva (`sucursales`, `tarifas`, `estancias`, `reporte`, etc.). Los listados paginados incluyen `page`, `limite` y `total`.
 
 ## Formato de error
 
 ```json
 {
   "error": {
-    "codigo": "VALIDATION_ERROR",
+    "codigo": "VALIDACION",
     "mensaje": "Descripción en español",
     "detalles": []
   }
 }
 ```
 
-## Endpoints previstos (por fase)
+## Endpoints
 
 ### Autenticación (Fase 2) — implementado
 - `POST /api/auth/iniciar-sesion` — devuelve `{ token, usuario }`.
@@ -44,60 +48,60 @@ Diseño de la API REST (implementada progresivamente a partir de la fase de aute
 
 Validación con zod y mensajes en español; contraseñas con hash bcrypt; tokens JWT firmados.
 
-### Onboarding (Fase 3)
+### Onboarding
+- `GET /api/onboarding/planes`
 - `POST /api/onboarding/empresa` (crea empresa + suscripción de prueba)
-- `POST /api/onboarding/seleccionar-plan`
+- `POST /api/onboarding/:empresaId/seleccionar-plan`
+- `GET /api/onboarding/:empresaId`
+- `GET /api/onboarding/:empresaId/suscripciones`
 
-### Sucursales (Fase 4)
+### Sucursales, zonas y espacios
 - `GET /api/sucursales`
 - `POST /api/sucursales`
 - `GET /api/sucursales/:id`
 - `PATCH /api/sucursales/:id`
-- `PATCH /api/sucursales/:id/estado`
-
-### Zonas (Fase 5)
-- `GET /api/zonas?sucursalId=`
-- `POST /api/zonas`
+- `GET /api/sucursales/:id/mapa`
+- `POST /api/sucursales/:id/zonas`
 - `PATCH /api/zonas/:id`
+- `POST /api/zonas/:zonaId/espacios`
+- `PATCH /api/espacios/:id`
 
-### Espacios (Fase 6)
-- `GET /api/espacios?sucursalId=&zonaId=`
-- `POST /api/espacios` (individual)
-- `POST /api/espacios/masivo` (prefijo + rango)
-- `PATCH /api/espacios/:id/estado`
-
-### Tarifas (Fase 7)
+### Tarifas
 - `GET /api/tarifas?sucursalId=`
 - `POST /api/tarifas`
+- `GET /api/tarifas/:id`
 - `PATCH /api/tarifas/:id`
+- `DELETE /api/tarifas/:id`
 
-### Usuarios (Fase 8)
-- `GET /api/usuarios`
-- `POST /api/usuarios`
-- `PATCH /api/usuarios/:id/estado`
+### Estancias
+- `POST /api/estancias/entrada`
+- `POST /api/estancias/:id/salida`
+- `GET /api/estancias/activas?sucursalId=`
+- `GET /api/estancias/placa/:placa?sucursalId=`
+- `GET /api/estancias?sucursalId=&placa=&estado=&desde=&hasta=&page=&limite=`
 
-### Turnos (Fase 9)
-- `POST /api/turnos/iniciar`
+### Turnos y pagos
+- `POST /api/turnos/abrir`
+- `GET /api/turnos/actual?sucursalId=`
+- `GET /api/turnos?sucursalId=&operadorId=&estado=&desde=&hasta=&page=&limite=`
 - `POST /api/turnos/:id/cerrar`
-
-### Entrada/Salida (Fases 10-11)
-- `POST /api/espacios-compatibles` (consulta)
-- `POST /api/entradas` (crea estancia y ocupa espacio, transaccional)
-- `POST /api/salidas/:estanciaId/liquidacion`
-- `POST /api/salidas/:estanciaId/autorizar`
-
-### Pagos (Fase 12)
+- `GET /api/turnos/:id/resumen`
 - `POST /api/pagos`
+- `GET /api/pagos?sucursalId=&metodo=&estado=&desde=&hasta=&page=&limite=`
+- `GET /api/pagos/:id`
 - `POST /api/pagos/:id/anular`
 
-### Reportes (Fase 15)
-- `GET /api/reportes/ingresos`
-- `GET /api/reportes/ocupacion`
-- `GET /api/reportes/vehiculos`
-- `GET /api/reportes/permanencia`
+### Reportes
+- `GET /api/reportes/ingresos?sucursalId=&desde=&hasta=`
+- `GET /api/reportes/ocupacion?sucursalId=&desde=&hasta=`
+- `GET /api/reportes/vehiculos?sucursalId=&desde=&hasta=`
+- `GET /api/reportes/permanencia?sucursalId=&desde=&hasta=`
 
-### Auditoría (Fase 16)
-- `GET /api/auditoria`
+### Auditoría
+- `GET /api/auditoria?empresaId=&usuarioId=&accion=&modulo=&entidad=&desde=&hasta=&page=&limite=`
+- `GET /api/auditoria/:id`
+
+La auditoría requiere autenticación. ADMINISTRADOR solo consulta su empresa, SUPERADMIN puede consultar globalmente y OPERADOR no tiene acceso.
 
 ## Reglas de negocio críticas (transaccionales)
 
