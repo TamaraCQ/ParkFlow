@@ -18,6 +18,10 @@ import { ErrorCaja } from './caja/errores'
 import { reporteRouter } from './routes/reporte'
 import { ErrorReporte } from './reporte/errores'
 import { contexto, type Contexto } from './contexto'
+import { RepositorioAuditoriaPrisma } from './auditoria/repositorio-auditoria'
+import { crearMiddlewareAuditoria } from './auditoria/middleware-auditoria'
+import { auditoriaRouter } from './routes/auditoria'
+import { ErrorAuditoria } from './auditoria/errores'
 
 export interface OpcionesApp {
   contexto?: Contexto
@@ -30,6 +34,7 @@ export function crearApp(opciones: OpcionesApp = {}) {
 
   app.use(cors())
   app.use(express.json())
+  app.use(crearMiddlewareAuditoria(new RepositorioAuditoriaPrisma()))
 
   app.use('/api', healthRouter)
   app.use('/api/auth', crearAuthRouter(ctx))
@@ -42,6 +47,7 @@ export function crearApp(opciones: OpcionesApp = {}) {
   app.use('/api/turnos', turnoRouter)
   app.use('/api/pagos', pagoRouter)
   app.use('/api/reportes', reporteRouter)
+  app.use('/api/auditoria', auditoriaRouter)
 
   // Ruta protegida de ejemplo: devuelve el usuario autenticado.
   app.get('/api/usuario/actual', autenticar, (req, res) => {
@@ -81,6 +87,11 @@ export function crearApp(opciones: OpcionesApp = {}) {
       })
     }
     if (err instanceof ErrorReporte) {
+      return res.status(err.status).json({
+        error: { codigo: err.codigo, mensaje: err.message },
+      })
+    }
+    if (err instanceof ErrorAuditoria) {
       return res.status(err.status).json({
         error: { codigo: err.codigo, mensaje: err.message },
       })
