@@ -14,6 +14,8 @@ import { Zonas } from './pages/sucursal/Zonas'
 import { MapaEspacios } from './pages/sucursal/MapaEspacios'
 import { Tarifas } from './pages/tarifa/Tarifas'
 import { Operacion } from './pages/estancia/Operacion'
+import { OperacionEntrada } from './pages/estancia/OperacionEntrada'
+import { OperacionSalida } from './pages/estancia/OperacionSalida'
 import { Historial } from './pages/estancia/Historial'
 import { Caja } from './pages/caja/Caja'
 import { HistorialPagos } from './pages/caja/HistorialPagos'
@@ -44,6 +46,8 @@ export function App() {
           <Route path="/admin" element={<LayoutAdministrador />}>
             <Route index element={<PaginaPlaceholder titulo={t.panelPrincipal} descripcion={t.bienvenido} />} />
             <Route path="operacion" element={<Operacion />} />
+            <Route path="operacion/entrada" element={<OperacionEntrada />} />
+            <Route path="operacion/salida" element={<OperacionSalida />} />
             <Route path="vehiculos" element={<PaginaPlaceholder titulo={t.vehiculosDentro} descripcion={t.bienvenido} />} />
             <Route path="historial" element={<Historial />} />
             <Route path="pagos" element={<HistorialPagos />} />
@@ -70,6 +74,8 @@ export function App() {
           <Route path="/operador" element={<LayoutOperador />}>
             <Route index element={<PaginaPlaceholder titulo={t.panelPrincipal} descripcion={t.bienvenido} />} />
             <Route path="operacion" element={<Operacion />} />
+            <Route path="operacion/entrada" element={<OperacionEntrada />} />
+            <Route path="operacion/salida" element={<OperacionSalida />} />
             <Route path="mapa" element={<MapaEspacios />} />
             <Route path="historial" element={<Historial />} />
             <Route path="caja" element={<Caja />} />
