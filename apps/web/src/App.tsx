@@ -14,6 +14,7 @@ import { Zonas } from './pages/sucursal/Zonas'
 import { MapaEspacios } from './pages/sucursal/MapaEspacios'
 import { Tarifas } from './pages/tarifa/Tarifas'
 import { Operacion } from './pages/estancia/Operacion'
+import { Historial } from './pages/estancia/Historial'
 import { Caja } from './pages/caja/Caja'
 import { HistorialPagos } from './pages/caja/HistorialPagos'
 import { Reportes } from './pages/reporte/Reportes'
@@ -25,6 +26,9 @@ import { t } from './i18n/es'
  * Rutas principales de ParkFlow.
  * Las áreas por rol están protegidas con RequerirRol (RBAC en frontend);
  * el backend valida permisos y tenant de forma independiente.
+ *
+ * Rutas de interfaz simples: la sucursal activa se gestiona con el
+ * SelectorSucursal global, no mediante IDs visibles en la URL.
  */
 export function App() {
   return (
@@ -39,17 +43,14 @@ export function App() {
         <Route element={<RequerirRol rol="ADMINISTRADOR" />}>
           <Route path="/admin" element={<LayoutAdministrador />}>
             <Route index element={<PaginaPlaceholder titulo={t.panelPrincipal} descripcion={t.bienvenido} />} />
-            <Route path="vehiculos" element={<PaginaPlaceholder titulo={t.vehiculosDentro} descripcion={t.bienvenido} />} />
-            <Route path="historial" element={<PaginaPlaceholder titulo={t.historial} descripcion={t.bienvenido} />} />
-            <Route path="pagos" element={<HistorialPagos />} />
             <Route path="operacion" element={<Operacion />} />
+            <Route path="vehiculos" element={<PaginaPlaceholder titulo={t.vehiculosDentro} descripcion={t.bienvenido} />} />
+            <Route path="historial" element={<Historial />} />
+            <Route path="pagos" element={<HistorialPagos />} />
             <Route path="sucursales" element={<Sucursales />} />
-            <Route path="sucursales/:id/zonas" element={<Zonas />} />
-            <Route path="sucursales/:id/mapa" element={<MapaEspacios />} />
-            <Route path="sucursales/:id/tarifas" element={<Tarifas />} />
-            <Route path="zonas" element={<PaginaPlaceholder titulo={t.zonas} descripcion={t.bienvenido} />} />
-            <Route path="espacios" element={<PaginaPlaceholder titulo={t.espacios} descripcion={t.bienvenido} />} />
-            <Route path="tarifas" element={<PaginaPlaceholder titulo={t.tarifas} descripcion={t.bienvenido} />} />
+            <Route path="zonas" element={<Zonas />} />
+            <Route path="espacios" element={<MapaEspacios />} />
+            <Route path="tarifas" element={<Tarifas />} />
             <Route path="usuarios" element={<PaginaPlaceholder titulo={t.usuarios} descripcion={t.bienvenido} />} />
             <Route path="turnos" element={<Caja />} />
             <Route path="reportes" element={<Reportes />} />
@@ -68,12 +69,9 @@ export function App() {
         <Route element={<RequerirRol rol="OPERADOR" />}>
           <Route path="/operador" element={<LayoutOperador />}>
             <Route index element={<PaginaPlaceholder titulo={t.panelPrincipal} descripcion={t.bienvenido} />} />
-            <Route path="entrada" element={<PaginaPlaceholder titulo={t.registrarEntrada} descripcion={t.bienvenido} />} />
-            <Route path="salida" element={<PaginaPlaceholder titulo={t.registrarSalida} descripcion={t.bienvenido} />} />
             <Route path="operacion" element={<Operacion />} />
-            <Route path="vehiculos" element={<PaginaPlaceholder titulo={t.vehiculosDentro} descripcion={t.bienvenido} />} />
-            <Route path="mapa" element={<PaginaPlaceholder titulo={t.mapaEspacios} descripcion={t.bienvenido} />} />
-            <Route path="historial" element={<PaginaPlaceholder titulo={t.historialDelTurno} descripcion={t.bienvenido} />} />
+            <Route path="mapa" element={<MapaEspacios />} />
+            <Route path="historial" element={<Historial />} />
             <Route path="caja" element={<Caja />} />
             <Route path="ayuda" element={<PaginaPlaceholder titulo={t.ayuda} descripcion={t.bienvenido} />} />
             <Route path="perfil" element={<PaginaPlaceholder titulo={t.perfil} descripcion={t.bienvenido} />} />

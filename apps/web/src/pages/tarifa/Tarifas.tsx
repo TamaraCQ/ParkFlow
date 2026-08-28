@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useParams } from 'react-router-dom'
 import { t } from '../../i18n/es'
 import {
   BotonPrimario,
@@ -12,11 +11,10 @@ import {
   useToast,
 } from '../../components/ui'
 import { ErrorApiCliente } from '../../lib/api'
-import type { Sucursal } from '../../sucursal/servicio'
-import { servicioSucursal } from '../../sucursal/servicio'
 import type { Tarifa, DatosTarifa, TipoCalculoTarifa } from '../../tarifa/servicio'
 import { servicioTarifa } from '../../tarifa/servicio'
 import { tipoVehiculoEtiqueta, tipoCalculoTarifaEtiqueta } from '../../tarifa/etiquetas'
+import { useSucursal } from '../../sucursal/contexto-sucursal'
 
 const CLAVE_TOKEN = 'parkflow_token'
 
@@ -40,11 +38,10 @@ const formularioVacio: FormularioTarifa = {
   toleranciaMinutos: '0',
 }
 
-/** Página de administración de tarifas de una sucursal (Fase 5). */
+/** Página de administración de tarifas de la sucursal activa (Fase 5). */
 export function Tarifas() {
-  const { id: sucursalId } = useParams<{ id: string }>()
+  const { sucursalId, sucursal } = useSucursal()
   const { mostrarToast } = useToast()
-  const [sucursal, setSucursal] = useState<Sucursal | undefined>()
   const [tarifas, setTarifas] = useState<Tarifa[]>([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<string | undefined>()
@@ -66,11 +63,7 @@ export function Tarifas() {
       return
     }
     try {
-      const [detalle, { tarifas: lista }] = await Promise.all([
-        servicioSucursal.obtener(sucursalId, token),
-        servicioTarifa.listarPorSucursal(sucursalId, token),
-      ])
-      setSucursal(detalle.sucursal)
+      const { tarifas: lista } = await servicioTarifa.listarPorSucursal(sucursalId, token)
       setTarifas(lista)
     } catch (err) {
       setError(err instanceof ErrorApiCliente ? err.message : t.errorCarga)
@@ -80,6 +73,8 @@ export function Tarifas() {
   }
 
   useEffect(() => {
+    setCargando(true)
+    setError(undefined)
     cargar()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sucursalId])
@@ -166,9 +161,6 @@ export function Tarifas() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Link to="/admin/sucursales" className="text-sm text-turquesa hover:underline">
-            ← {t.secuenciaSucursales}
-          </Link>
           <h1 className="mt-1 text-2xl font-bold text-texto-principal">
             {t.listaTarifas} {sucursal ? `· ${sucursal.nombre}` : ''}
           </h1>

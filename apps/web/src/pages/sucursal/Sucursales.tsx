@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { t } from '../../i18n/es'
 import {
   BotonPrimario,
@@ -13,6 +13,7 @@ import {
 import { ErrorApiCliente } from '../../lib/api'
 import type { Sucursal } from '../../sucursal/servicio'
 import { servicioSucursal } from '../../sucursal/servicio'
+import { useSucursal } from '../../sucursal/contexto-sucursal'
 
 const CLAVE_TOKEN = 'parkflow_token'
 
@@ -39,6 +40,8 @@ const formularioVacio: FormularioSucursal = {
 /** Página de administración de sucursales (Fase 4). */
 export function Sucursales() {
   const { mostrarToast } = useToast()
+  const navigate = useNavigate()
+  const { seleccionarSucursal } = useSucursal()
   const [sucursales, setSucursales] = useState<Sucursal[]>([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<string | undefined>()
@@ -158,21 +161,42 @@ export function Sucursales() {
             {
               titulo: t.zonasDeSucursal,
               render: (s) => (
-                <Link to={`/admin/sucursales/${s.id}/zonas`} className="text-turquesa hover:underline">
+                <button
+                  type="button"
+                  className="text-turquesa hover:underline"
+                  onClick={() => {
+                    seleccionarSucursal(s.id)
+                    navigate('/admin/zonas')
+                  }}
+                >
                   {t.verZonas}
-                </Link>
+                </button>
               ),
             },
             {
               titulo: t.acciones,
               render: (s) => (
                 <div className="flex gap-2">
-                  <Link to={`/admin/sucursales/${s.id}/mapa`} className="text-turquesa hover:underline">
+                  <button
+                    type="button"
+                    className="text-turquesa hover:underline"
+                    onClick={() => {
+                      seleccionarSucursal(s.id)
+                      navigate('/admin/espacios')
+                    }}
+                  >
                     {t.verMapa}
-                  </Link>
-                  <Link to={`/admin/sucursales/${s.id}/tarifas`} className="text-turquesa hover:underline">
+                  </button>
+                  <button
+                    type="button"
+                    className="text-turquesa hover:underline"
+                    onClick={() => {
+                      seleccionarSucursal(s.id)
+                      navigate('/admin/tarifas')
+                    }}
+                  >
                     {t.tarifas}
-                  </Link>
+                  </button>
                   <BotonPrimario variante="secundario" onClick={() => abrirEdicion(s)}>
                     {t.editar}
                   </BotonPrimario>

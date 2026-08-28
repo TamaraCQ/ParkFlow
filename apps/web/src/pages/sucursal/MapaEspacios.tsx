@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
 import { t } from '../../i18n/es'
 import { IndicadorCarga, Modal, useToast } from '../../components/ui'
 import { ErrorApiCliente } from '../../lib/api'
-import type { Sucursal, ZonaEnMapa, Espacio, EstadoEspacio } from '../../sucursal/servicio'
+import type { ZonaEnMapa, Espacio, EstadoEspacio } from '../../sucursal/servicio'
 import { servicioSucursal } from '../../sucursal/servicio'
 import { estadoEspacioColor, estadoEspacioEtiqueta, tipoVehiculoEtiqueta } from '../../sucursal/etiquetas'
+import { useSucursal } from '../../sucursal/contexto-sucursal'
 
 const CLAVE_TOKEN = 'parkflow_token'
 
@@ -15,11 +15,10 @@ function obtenerToken(): string | null {
 
 const ESTADOS: EstadoEspacio[] = ['DISPONIBLE', 'OCUPADO', 'RESERVADO', 'FUERA_DE_SERVICIO']
 
-/** Mapa visual de espacios de una sucursal, coloreados por estado (Fase 4). */
+/** Mapa visual de espacios de la sucursal activa, coloreados por estado (Fase 4). */
 export function MapaEspacios() {
-  const { id: sucursalId } = useParams<{ id: string }>()
+  const { sucursalId, sucursal } = useSucursal()
   const { mostrarToast } = useToast()
-  const [sucursal, setSucursal] = useState<Sucursal | undefined>()
   const [mapa, setMapa] = useState<ZonaEnMapa[]>([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<string | undefined>()
@@ -35,11 +34,7 @@ export function MapaEspacios() {
       return
     }
     try {
-      const [{ sucursal: s }, { zonaEnMapa }] = await Promise.all([
-        servicioSucursal.obtener(sucursalId, token),
-        servicioSucursal.obtenerMapa(sucursalId, token),
-      ])
-      setSucursal(s)
+      const { zonaEnMapa } = await servicioSucursal.obtenerMapa(sucursalId, token)
       setMapa(zonaEnMapa)
     } catch (err) {
       setError(err instanceof ErrorApiCliente ? err.message : t.errorCarga)
@@ -49,6 +44,8 @@ export function MapaEspacios() {
   }
 
   useEffect(() => {
+    setCargando(true)
+    setError(undefined)
     cargar()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sucursalId])
@@ -77,9 +74,6 @@ export function MapaEspacios() {
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <Link to="/admin/sucursales" className="text-sm text-turquesa hover:underline">
-          ← {t.secuenciaSucursales}
-        </Link>
         <h1 className="mt-1 text-2xl font-bold text-texto-principal">
           {t.mapaEspacios} {sucursal ? `· ${sucursal.nombre}` : ''}
         </h1>

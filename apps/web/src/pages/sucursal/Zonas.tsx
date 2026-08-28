@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { t } from '../../i18n/es'
 import {
   BotonPrimario,
@@ -11,9 +11,10 @@ import {
   useToast,
 } from '../../components/ui'
 import { ErrorApiCliente } from '../../lib/api'
-import type { Sucursal, Zona, TipoVehiculo, ZonaEnMapa } from '../../sucursal/servicio'
+import type { Zona, TipoVehiculo, ZonaEnMapa } from '../../sucursal/servicio'
 import { servicioSucursal } from '../../sucursal/servicio'
 import { tipoVehiculoEtiqueta } from '../../sucursal/etiquetas'
+import { useSucursal } from '../../sucursal/contexto-sucursal'
 
 const CLAVE_TOKEN = 'parkflow_token'
 
@@ -21,11 +22,10 @@ function obtenerToken(): string | null {
   return localStorage.getItem(CLAVE_TOKEN)
 }
 
-/** Página de zonas de una sucursal con creación de espacios (Fase 4). */
+/** Página de zonas de la sucursal activa con creación de espacios (Fase 4). */
 export function Zonas() {
-  const { id: sucursalId } = useParams<{ id: string }>()
+  const { sucursalId, sucursal } = useSucursal()
   const { mostrarToast } = useToast()
-  const [sucursal, setSucursal] = useState<Sucursal | undefined>()
   const [zonas, setZonas] = useState<Zona[]>([])
   const [mapa, setMapa] = useState<ZonaEnMapa[]>([])
   const [cargando, setCargando] = useState(true)
@@ -52,11 +52,10 @@ export function Zonas() {
       return
     }
     try {
-      const [{ sucursal: s, zonas: lista }, { zonaEnMapa }] = await Promise.all([
+      const [{ zonas: lista }, { zonaEnMapa }] = await Promise.all([
         servicioSucursal.obtener(sucursalId, token),
         servicioSucursal.obtenerMapa(sucursalId, token),
       ])
-      setSucursal(s)
       setZonas(lista)
       setMapa(zonaEnMapa)
     } catch (err) {
@@ -159,7 +158,7 @@ export function Zonas() {
         </div>
         {sucursal && (
           <div className="flex gap-2">
-            <Link to={`/admin/sucursales/${sucursal.id}/mapa`}>
+            <Link to="/admin/espacios">
               <BotonPrimario variante="secundario">{t.verMapa}</BotonPrimario>
             </Link>
             <BotonPrimario onClick={abrirNuevaZona}>{t.crearZona}</BotonPrimario>
