@@ -66,6 +66,7 @@ describe('Integración de sucursales, zonas y espacios con base de datos', () =>
   afterAll(async () => {
     await limpiarSucursalPrueba()
     if (empresaSecundariaId) {
+      await prisma.auditoria.deleteMany({ where: { empresaId: empresaSecundariaId } })
       await prisma.usuario.deleteMany({ where: { empresaId: empresaSecundariaId } })
       await prisma.sucursal.deleteMany({ where: { empresaId: empresaSecundariaId } })
       await prisma.espacio.deleteMany({ where: { empresaId: empresaSecundariaId } })

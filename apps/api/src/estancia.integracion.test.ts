@@ -208,11 +208,14 @@ describe('Integración de estancias con base de datos', () => {
     await prisma.espacio.deleteMany({
       where: { id: { in: ['espacio-estancia-demo-1', 'espacio-estancia-demo-2'] } },
     })
+    const operador = await prisma.usuario.findUnique({ where: { correo: CORREO_OPERADOR }, select: { id: true } })
+    if (operador) await prisma.auditoria.deleteMany({ where: { usuarioId: operador.id } })
     await prisma.usuario.deleteMany({ where: { correo: CORREO_OPERADOR } })
     if (empresaSecundariaId) {
       await prisma.estancia.deleteMany({ where: { empresaId: empresaSecundariaId } })
       await prisma.espacio.deleteMany({ where: { empresaId: empresaSecundariaId } })
       await prisma.zona.deleteMany({ where: { empresaId: empresaSecundariaId } })
+      await prisma.auditoria.deleteMany({ where: { empresaId: empresaSecundariaId } })
       await prisma.usuario.deleteMany({ where: { empresaId: empresaSecundariaId } })
       await prisma.sucursal.deleteMany({ where: { empresaId: empresaSecundariaId } })
       await prisma.empresa.deleteMany({ where: { id: empresaSecundariaId } })

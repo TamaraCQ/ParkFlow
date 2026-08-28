@@ -83,6 +83,7 @@ describe('Integración de tarifas con base de datos', () => {
     await prisma.tarifa.deleteMany({ where: { empresaId } })
     if (empresaSecundariaId) {
       await prisma.tarifa.deleteMany({ where: { empresaId: empresaSecundariaId } })
+      await prisma.auditoria.deleteMany({ where: { empresaId: empresaSecundariaId } })
       await prisma.usuario.deleteMany({ where: { empresaId: empresaSecundariaId } })
       await prisma.sucursal.deleteMany({ where: { id: sucursalSecundariaId } })
       await prisma.empresa.deleteMany({ where: { id: empresaSecundariaId } })

@@ -209,6 +209,7 @@ describe('Integración de caja, turnos y pagos', () => {
     await limpiarDatos()
     await prisma.espacio.deleteMany({ where: { id: { startsWith: PREFIJO } } })
     await prisma.zona.deleteMany({ where: { id: { startsWith: PREFIJO } } })
+    await prisma.auditoria.deleteMany({ where: { usuarioId: { startsWith: PREFIJO } } })
     await prisma.usuario.deleteMany({ where: { id: { startsWith: PREFIJO } } })
     await prisma.sucursal.deleteMany({ where: { id: { startsWith: PREFIJO } } })
     await prisma.empresa.deleteMany({ where: { id: { in: [EMPRESA_ID, EMPRESA_AJENA_ID] } } })

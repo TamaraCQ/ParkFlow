@@ -27,6 +27,7 @@ async function limpiar() {
   await prisma.espacio.deleteMany({ where: { empresaId: { in: [EMPRESA, AJENA] } } })
   await prisma.zona.deleteMany({ where: { empresaId: { in: [EMPRESA, AJENA] } } })
   await prisma.turno.deleteMany({ where: { empresaId: { in: [EMPRESA, AJENA] } } })
+  await prisma.auditoria.deleteMany({ where: { usuarioId: { startsWith: P } } })
   await prisma.usuario.deleteMany({ where: { id: { startsWith: P } } })
   await prisma.sucursal.deleteMany({ where: { empresaId: { in: [EMPRESA, AJENA] } } })
   await prisma.empresa.deleteMany({ where: { id: { in: [EMPRESA, AJENA] } } })
