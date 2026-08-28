@@ -10,6 +10,7 @@ import { tipoVehiculoEtiqueta } from '../../sucursal/etiquetas'
 import { servicioEstancia } from '../../estancia/servicio'
 import { useSucursal } from '../../sucursal/contexto-sucursal'
 import { ApuntadorPasos, ResumenFila } from './wizard'
+import { useAuth } from '../../auth/auth-context'
 
 const CLAVE_TOKEN = 'parkflow_token'
 const TIPOS: TipoVehiculo[] = ['AUTOMOVIL', 'MOTO', 'CAMIONETA', 'OTRO']
@@ -29,10 +30,8 @@ type Paso = 1 | 2 | 3
 /** Wizard de entrada (decisión de unificación): Identificación → Asignación → Confirmación. */
 export function OperacionEntrada() {
   const { sucursalId, sucursal } = useSucursal()
-  const base =
-    typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')
-      ? '/admin'
-      : '/operador'
+  const { usuario } = useAuth()
+  const base = usuario?.rol === 'ADMINISTRADOR' ? '/admin' : '/operador'
   const [paso, setPaso] = useState<Paso>(1)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<string | undefined>()

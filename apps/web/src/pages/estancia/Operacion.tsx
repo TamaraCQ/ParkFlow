@@ -7,6 +7,7 @@ import type { Sucursal } from '../../sucursal/servicio'
 import { servicioSucursal } from '../../sucursal/servicio'
 import { useSucursal } from '../../sucursal/contexto-sucursal'
 import { tipoVehiculoEtiqueta } from '../../sucursal/etiquetas'
+import { useAuth } from '../../auth/auth-context'
 import type { Estancia } from '../../estancia/servicio'
 import { servicioEstancia } from '../../estancia/servicio'
 import { formatearFechaHora } from '../../estancia/etiquetas'
@@ -25,10 +26,8 @@ function obtenerToken(): string | null {
 export function Operacion() {
   const navigate = useNavigate()
   const { sucursalId } = useSucursal()
-  const esAdministrador =
-    typeof window !== 'undefined' &&
-    window.location.pathname.startsWith('/admin')
-  const base = esAdministrador ? '/admin' : '/operador'
+  const { usuario } = useAuth()
+  const base = usuario?.rol === 'ADMINISTRADOR' ? '/admin' : '/operador'
 
   const [sucursales, setSucursales] = useState<Sucursal[]>([])
   const [espaciosPorEspacio, setEspaciosPorEspacio] = useState<Map<string, string>>(new Map())

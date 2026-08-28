@@ -13,6 +13,7 @@ import { servicioCaja, type MetodoPago } from '../../caja/servicio'
 import { metodoPagoEtiqueta } from '../../caja/etiquetas'
 import { useSucursal } from '../../sucursal/contexto-sucursal'
 import { ApuntadorPasos, ResumenFila } from './wizard'
+import { useAuth } from '../../auth/auth-context'
 
 const CLAVE_TOKEN = 'parkflow_token'
 const METODOS: MetodoPago[] = ['EFECTIVO', 'TARJETA', 'YAPE', 'PLIN', 'OTRO']
@@ -26,10 +27,8 @@ type Paso = 1 | 2 | 3 | 4
 /** Wizard de salida (decisión de unificación): Buscar → Liquidación → Pago → Autorizar. */
 export function OperacionSalida() {
   const { sucursalId, sucursal } = useSucursal()
-  const base =
-    typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')
-      ? '/admin'
-      : '/operador'
+  const { usuario } = useAuth()
+  const base = usuario?.rol === 'ADMINISTRADOR' ? '/admin' : '/operador'
 
   const [paso, setPaso] = useState<Paso>(1)
   const [placaBusqueda, setPlacaBusqueda] = useState('')
