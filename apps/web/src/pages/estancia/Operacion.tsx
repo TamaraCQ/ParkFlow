@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { t } from '../../i18n/es'
 import {
   BotonPrimario,
@@ -23,8 +24,12 @@ import {
   formatearFechaHora,
   formatearMoneda,
 } from '../../estancia/etiquetas'
+import type { MetodoPago } from '../../caja/servicio'
+import { servicioCaja } from '../../caja/servicio'
+import { metodoPagoEtiqueta } from '../../caja/etiquetas'
 
 const CLAVE_TOKEN = 'parkflow_token'
+const CLAVE_COBRO_PENDIENTE = 'parkflow_cobro_pendiente'
 const LIMITE_HISTORIAL = 10
 
 function obtenerToken(): string | null {
@@ -47,8 +52,20 @@ const filtrosVacios: FiltrosHistorialForm = {
   hasta: '',
 }
 
+function recuperarCobroPendiente(): ResultadoSalida | undefined {
+  const guardado = sessionStorage.getItem(CLAVE_COBRO_PENDIENTE)
+  if (!guardado) return undefined
+  try {
+    return JSON.parse(guardado) as ResultadoSalida
+  } catch {
+    sessionStorage.removeItem(CLAVE_COBRO_PENDIENTE)
+    return undefined
+  }
+}
+
 /** Pantalla de operación: registro de entrada y salida de vehículos (Fase 6). */
 export function Operacion() {
+  const navigate = useNavigate()
   const { usuario } = useAuth()
   const { mostrarToast } = useToast()
   const esAdministrador = usuario?.rol === 'ADMINISTRADOR'
@@ -70,8 +87,13 @@ export function Operacion() {
   const [buscandoPlaca, setBuscandoPlaca] = useState(false)
 
   const [estanciaSalida, setEstanciaSalida] = useState<Estancia | undefined>()
-  const [resultadoSalida, setResultadoSalida] = useState<ResultadoSalida | undefined>()
+  const [resultadoSalida, setResultadoSalida] = useState<ResultadoSalida | undefined>(
+    recuperarCobroPendiente,
+  )
   const [guardandoSalida, setGuardandoSalida] = useState(false)
+  const [metodoPago, setMetodoPago] = useState<MetodoPago>('EFECTIVO')
+  const [cobrando, setCobrando] = useState(false)
+  const [turnoRequerido, setTurnoRequerido] = useState(false)
 
   const [filtros, setFiltros] = useState<FiltrosHistorialForm>(filtrosVacios)
   const [historial, setHistorial] = useState<Estancia[]>([])
@@ -240,6 +262,7 @@ export function Operacion() {
 
   function abrirSalida(estancia: Estancia) {
     setResultadoSalida(undefined)
+    setTurnoRequerido(false)
     setEstanciaSalida(estancia)
   }
 
@@ -251,6 +274,8 @@ export function Operacion() {
     try {
       const resultado = await servicioEstancia.registrarSalida(estanciaSalida.id, token)
       setResultadoSalida(resultado)
+      sessionStorage.setItem(CLAVE_COBRO_PENDIENTE, JSON.stringify(resultado))
+      setTurnoRequerido(false)
       mostrarToast(t.salidaRegistrada, 'éxito')
       setError(undefined)
       setEstanciaSalida(undefined)
@@ -261,6 +286,41 @@ export function Operacion() {
       mostrarToast(err instanceof ErrorApiCliente ? err.message : t.errorCarga, 'error')
     } finally {
       setGuardandoSalida(false)
+    }
+  }
+
+  function cerrarModalSalida() {
+    if (resultadoSalida && !window.confirm(t.descartarCobroPendiente)) return
+    setEstanciaSalida(undefined)
+    setResultadoSalida(undefined)
+    sessionStorage.removeItem(CLAVE_COBRO_PENDIENTE)
+    setTurnoRequerido(false)
+  }
+
+  async function cobrarSalida() {
+    if (!resultadoSalida) return
+    const token = obtenerToken()
+    if (!token) return
+    setCobrando(true)
+    try {
+      await servicioCaja.registrarPago(
+        resultadoSalida.estancia.id,
+        resultadoSalida.montoCalculado,
+        metodoPago,
+        token,
+      )
+      mostrarToast(t.pagoRegistrado, 'éxito')
+      setResultadoSalida(undefined)
+      sessionStorage.removeItem(CLAVE_COBRO_PENDIENTE)
+      setTurnoRequerido(false)
+    } catch (err) {
+      if (err instanceof ErrorApiCliente && err.codigo === 'TURNO_REQUERIDO') {
+        setTurnoRequerido(true)
+      } else {
+        mostrarToast(err instanceof ErrorApiCliente ? err.message : t.errorCarga, 'error')
+      }
+    } finally {
+      setCobrando(false)
     }
   }
 
@@ -534,10 +594,7 @@ export function Operacion() {
       <Modal
         abierto={Boolean(estanciaSalida || resultadoSalida)}
         titulo={t.registrarSalidaVehiculo}
-        onCerrar={() => {
-          setEstanciaSalida(undefined)
-          setResultadoSalida(undefined)
-        }}
+        onCerrar={cerrarModalSalida}
       >
         {resultadoSalida ? (
           <div className="flex flex-col gap-4">
@@ -552,14 +609,43 @@ export function Operacion() {
                 {t.montoCalculado}: {formatearMoneda(resultadoSalida.montoCalculado)}
               </p>
             </div>
-            <div className="flex justify-end">
-              <BotonPrimario
-                onClick={() => {
-                  setEstanciaSalida(undefined)
-                  setResultadoSalida(undefined)
+            <label className="flex flex-col gap-1.5">
+              <span className="text-sm font-medium text-texto-principal">{t.metodoPago}</span>
+              <select
+                className="rounded border border-borde bg-superficie px-3 py-2 text-sm text-texto-principal"
+                value={metodoPago}
+                onChange={(e) => {
+                  setMetodoPago(e.target.value as MetodoPago)
+                  setTurnoRequerido(false)
                 }}
               >
-                  {t.confirmar}
+                {(Object.keys(metodoPagoEtiqueta) as MetodoPago[]).map((metodo) => (
+                  <option key={metodo} value={metodo}>{metodoPagoEtiqueta[metodo]}</option>
+                ))}
+              </select>
+            </label>
+            {turnoRequerido && (
+              <div className="rounded-lg border border-estado-ocupado/30 bg-estado-ocupado/5 p-3">
+                <p className="text-sm text-estado-ocupado" role="alert">{t.turnoRequeridoCobro}</p>
+                <BotonPrimario
+                  className="mt-3"
+                  variante="secundario"
+                  onClick={() => navigate(esAdministrador ? '/admin/turnos' : '/operador/caja')}
+                >
+                  {t.irACaja}
+                </BotonPrimario>
+              </div>
+            )}
+            <div className="flex justify-end gap-3">
+              <BotonPrimario
+                variante="secundario"
+                onClick={cerrarModalSalida}
+                disabled={cobrando}
+              >
+                {t.cancelar}
+              </BotonPrimario>
+              <BotonPrimario onClick={cobrarSalida} disabled={cobrando}>
+                {cobrando ? t.cobrando : t.cobrar}
               </BotonPrimario>
             </div>
           </div>

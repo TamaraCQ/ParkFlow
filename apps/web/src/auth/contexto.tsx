@@ -7,6 +7,7 @@ import { ErrorApiCliente } from '../lib/api'
 
 const CLAVE_TOKEN = 'parkflow_token'
 const CLAVE_USUARIO = 'parkflow_usuario'
+const CLAVE_COBRO_PENDIENTE = 'parkflow_cobro_pendiente'
 
 function leerUsuarioGuardado() {
   try {
@@ -26,6 +27,7 @@ export function ProveedorAuth({ children }: { children: ReactNode }) {
 
   const guardarSesion = useCallback(
     (token: string, u: NonNullable<ContextoAuth['usuario']>) => {
+      sessionStorage.removeItem(CLAVE_COBRO_PENDIENTE)
       localStorage.setItem(CLAVE_TOKEN, token)
       localStorage.setItem(CLAVE_USUARIO, JSON.stringify(u))
       setUsuario(u)
@@ -36,6 +38,7 @@ export function ProveedorAuth({ children }: { children: ReactNode }) {
   const limpiarSesion = useCallback(() => {
     localStorage.removeItem(CLAVE_TOKEN)
     localStorage.removeItem(CLAVE_USUARIO)
+    sessionStorage.removeItem(CLAVE_COBRO_PENDIENTE)
     setUsuario(null)
   }, [])
 
