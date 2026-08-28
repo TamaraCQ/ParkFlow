@@ -1,13 +1,12 @@
 import type { EstadoEstancia } from './servicio'
+import { formatearMoneda } from '../lib/moneda'
 
 export const estadoEstanciaEtiqueta: Record<EstadoEstancia, string> = {
   ACTIVA: 'Activa',
   CERRADA: 'Cerrada',
 }
 
-export function formatearMoneda(monto: number): string {
-  return `S/ ${monto.toFixed(2)}`
-}
+export { formatearMoneda }
 
 export function formatearFechaHora(iso: string): string {
   return new Date(iso).toLocaleString('es-PE', {

@@ -1,4 +1,5 @@
 import { t } from '../i18n/es'
+import { formatearMoneda } from '../lib/moneda'
 import type { EstadoPago, EstadoTurno, MetodoPago } from './servicio'
 
 export const metodoPagoEtiqueta: Record<MetodoPago, string> = {
@@ -20,12 +21,10 @@ export const estadoTurnoEtiqueta: Record<EstadoTurno, string> = {
   CERRADO: t.cerrado,
 }
 
-export function formatearMoneda(valor: number): string {
-  return new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(valor)
-}
-
 export function formatearFechaHora(valor: string): string {
   return new Intl.DateTimeFormat('es-PE', { dateStyle: 'short', timeStyle: 'short' }).format(
     new Date(valor),
   )
 }
+
+export { formatearMoneda }

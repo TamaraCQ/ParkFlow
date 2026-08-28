@@ -11,6 +11,7 @@ import {
   useToast,
 } from '../../components/ui'
 import { ErrorApiCliente } from '../../lib/api'
+import { formatearMoneda } from '../../lib/moneda'
 import type { Tarifa, DatosTarifa, TipoCalculoTarifa } from '../../tarifa/servicio'
 import { servicioTarifa } from '../../tarifa/servicio'
 import { tipoVehiculoEtiqueta, tipoCalculoTarifaEtiqueta } from '../../tarifa/etiquetas'
@@ -195,7 +196,7 @@ export function Tarifas() {
               titulo: t.montoTarifa,
               render: (tr) => (
                 <span>
-                  {tr.monto.toFixed(2)} · {tr.toleranciaMinutos} min
+                  {formatearMoneda(tr.monto)} · {tr.toleranciaMinutos} min
                 </span>
               ),
             },

@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import { t } from '../../i18n/es'
 import { IndicadorCarga, EstadoVacio, BotonPrimario, TablaDatos } from '../../components/ui'
 import { ErrorApiCliente } from '../../lib/api'
+import { formatearMoneda } from '../../lib/moneda'
 import { servicioOnboarding, type Plan, type Suscripcion } from '../../onboarding/servicio'
 
 const CLAVE_TOKEN = 'parkflow_token'
@@ -76,7 +77,7 @@ export function EstadoOnboarding() {
               <div className="flex flex-col gap-1">
                 <p className="text-lg font-semibold text-texto-principal">{plan.nombre}</p>
                 <p className="text-sm text-texto-secundario">
-                  S/ {plan.precioMensual.toFixed(2)} {t.porMes} · {plan.limiteSucursales}{' '}
+                  {formatearMoneda(plan.precioMensual)} {t.porMes} · {plan.limiteSucursales}{' '}
                   {t.limiteSucursales} · {plan.limiteUsuarios} {t.limiteUsuarios} ·{' '}
                   {plan.limiteEspacios} {t.limiteEspacios}
                 </p>

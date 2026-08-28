@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { t } from '../../i18n/es'
 import { BotonPrimario, IndicadorCarga, EstadoVacio, useToast } from '../../components/ui'
 import { ErrorApiCliente } from '../../lib/api'
+import { formatearMoneda } from '../../lib/moneda'
 import { servicioOnboarding, type Plan } from '../../onboarding/servicio'
 
 const CLAVE_TOKEN = 'parkflow_token'
@@ -82,7 +83,7 @@ export function SeleccionarPlan() {
               <h2 className="text-lg font-semibold text-texto-principal">{plan.nombre}</h2>
               <p className="text-sm text-texto-secundario">{descripcionPlan(plan)}</p>
               <p className="text-sm text-texto-principal">
-                <span className="text-2xl font-bold">S/ {plan.precioMensual.toFixed(2)}</span>{' '}
+                <span className="text-2xl font-bold">{formatearMoneda(plan.precioMensual)}</span>{' '}
                 <span className="text-xs text-texto-secundario">{t.porMes}</span>
               </p>
               <BotonPrimario
