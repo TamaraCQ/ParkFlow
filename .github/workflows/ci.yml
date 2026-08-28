@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: parkflow
+          POSTGRES_PASSWORD: parkflow_dev_password
+          POSTGRES_DB: parkflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U parkflow -d parkflow"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://parkflow:parkflow_dev_password@localhost:5432/parkflow
+      JWT_SECRET: parkflow_ci_secret
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Generar cliente Prisma
+        run: npm run db:generate --workspace=@parkflow/api
+
+      - name: Preparar base de datos
+        run: npm run db:deploy --workspace=@parkflow/api && npm run db:seed --workspace=@parkflow/api
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type checking
+        run: npm run typecheck
+
+      - name: Pruebas
+        run: npm run test
+
+      - name: Build
+        run: npm run build

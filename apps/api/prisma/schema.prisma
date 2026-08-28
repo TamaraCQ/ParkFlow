@@ -1,0 +1,342 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RolUsuario {
+  SUPERADMIN
+  ADMINISTRADOR
+  OPERADOR
+}
+
+enum TipoVehiculo {
+  AUTOMOVIL
+  MOTO
+  CAMIONETA
+  OTRO
+}
+
+enum EstadoEspacio {
+  DISPONIBLE
+  OCUPADO
+  RESERVADO
+  FUERA_DE_SERVICIO
+}
+
+enum EstadoSuscripcion {
+  PRUEBA
+  ACTIVA
+  PAGO_PENDIENTE
+  SUSPENDIDA
+  CANCELADA
+}
+
+enum TipoCalculoTarifa {
+  POR_MINUTO
+  POR_HORA
+  POR_HORA_INICIADA
+  POR_BLOQUES
+  TARIFA_PLANA
+}
+
+enum EstadoEstancia {
+  ACTIVA
+  CERRADA
+}
+
+enum EstadoPago {
+  PAGADO
+  ANULADO
+  REEMBOLSADO
+}
+
+enum MetodoPago {
+  EFECTIVO
+  TARJETA
+  YAPE
+  PLIN
+  OTRO
+}
+
+enum EstadoTurno {
+  ABIERTO
+  CERRADO
+}
+
+model Empresa {
+  id              String        @id @default(cuid())
+  nombreComercial String
+  razonSocial     String
+  ruc             String        @unique
+  telefono        String?
+  direccionFiscal String?
+  activo          Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  usuarios       Usuario[]
+  suscripciones  Suscripcion[]
+  sucursales     Sucursal[]
+  zonas          Zona[]
+  espacios       Espacio[]
+  tarifas        Tarifa[]
+  estancias      Estancia[]
+  pagos          Pago[]
+  turnos         Turno[]
+  auditorias     Auditoria[]
+  configuraciones Configuracion[]
+  @@index([ruc])
+}
+
+model Plan {
+  id               String   @id @default(cuid())
+  nombre           String
+  limiteSucursales Int
+  limiteUsuarios   Int
+  limiteEspacios   Int
+  precioMensual    Decimal  @db.Decimal(10, 2)
+  activo           Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  suscripciones Suscripcion[]
+}
+
+model Suscripcion {
+  id        String             @id @default(cuid())
+  empresaId String
+  planId    String
+  estado    EstadoSuscripcion  @default(PRUEBA)
+  fechaInicio DateTime
+  fechaFin  DateTime?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  empresa Empresa @relation(fields: [empresaId], references: [id])
+  plan    Plan    @relation(fields: [planId], references: [id])
+
+  @@index([empresaId])
+  @@index([planId])
+}
+
+model Sucursal {
+  id         String   @id @default(cuid())
+  empresaId  String
+  nombre     String
+  direccion  String?
+  telefono   String?
+  horario    String?
+  capacidad  Int      @default(0)
+  activo     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  empresa Empresa  @relation(fields: [empresaId], references: [id])
+  zonas   Zona[]
+  estancias Estancia[]
+  turnos  Turno[]
+  tarifas Tarifa[]
+  usuarios Usuario[]
+  espacios Espacio[]
+
+  @@unique([empresaId, nombre])
+  @@index([empresaId])
+}
+
+model Zona {
+  id         String  @id @default(cuid())
+  empresaId  String
+  sucursalId String
+  nombre     String
+  activo     Boolean @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  empresa  Empresa  @relation(fields: [empresaId], references: [id])
+  sucursal Sucursal @relation(fields: [sucursalId], references: [id])
+  espacios Espacio[]
+
+  @@unique([sucursalId, nombre])
+  @@index([empresaId])
+  @@index([sucursalId])
+}
+
+model Espacio {
+  id            String         @id @default(cuid())
+  empresaId     String
+  sucursalId    String
+  zonaId        String
+  codigo        String
+  tipoVehiculo  TipoVehiculo   @default(AUTOMOVIL)
+  estado        EstadoEspacio  @default(DISPONIBLE)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  empresa  Empresa  @relation(fields: [empresaId], references: [id])
+  sucursal Sucursal @relation(fields: [sucursalId], references: [id])
+  zona     Zona     @relation(fields: [zonaId], references: [id])
+  estancias Estancia[]
+
+  @@unique([sucursalId, codigo])
+  @@index([empresaId])
+  @@index([sucursalId])
+  @@index([zonaId])
+  @@index([estado])
+}
+
+model Usuario {
+  id              String      @id @default(cuid())
+  empresaId       String?
+  nombre          String
+  apellido        String
+  correo          String      @unique
+  contrasenaHash  String
+  rol             RolUsuario
+  sucursalId      String?
+  activo          Boolean     @default(true)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  empresa  Empresa?   @relation(fields: [empresaId], references: [id])
+  sucursal Sucursal?  @relation(fields: [sucursalId], references: [id])
+  estanciasEntrada Estancia[] @relation("entrada")
+  estanciasSalida  Estancia[] @relation("salida")
+  pagosCobrados    Pago[]     @relation("cobrador")
+  turnos           Turno[]
+  auditorias       Auditoria[]
+
+  @@unique([empresaId, correo])
+  @@index([empresaId])
+}
+
+model Tarifa {
+  id                String              @id @default(cuid())
+  empresaId         String
+  sucursalId        String
+  nombre            String
+  tipoVehiculo      TipoVehiculo
+  tipoCalculo       TipoCalculoTarifa
+  monto             Decimal             @db.Decimal(10, 2)
+  toleranciaMinutos Int                 @default(0)
+  activo            Boolean             @default(true)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  empresa  Empresa  @relation(fields: [empresaId], references: [id])
+  sucursal Sucursal @relation(fields: [sucursalId], references: [id])
+
+  @@index([empresaId])
+  @@index([sucursalId])
+}
+
+model Estancia {
+  id               String         @id @default(cuid())
+  empresaId        String
+  sucursalId       String
+  espacioId        String
+  placa            String
+  tipoVehiculo     TipoVehiculo
+  entradaAt        DateTime       @default(now())
+  salidaAt         DateTime?
+  operadorEntradaId String
+  operadorSalidaId String?
+  estado           EstadoEstancia @default(ACTIVA)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  empresa         Empresa    @relation(fields: [empresaId], references: [id])
+  sucursal        Sucursal   @relation(fields: [sucursalId], references: [id])
+  espacio         Espacio    @relation(fields: [espacioId], references: [id])
+  operadorEntrada Usuario    @relation("entrada", fields: [operadorEntradaId], references: [id])
+  operadorSalida  Usuario?   @relation("salida", fields: [operadorSalidaId], references: [id])
+  pagos           Pago[]
+
+  @@index([empresaId])
+  @@index([sucursalId])
+  @@index([espacioId])
+  @@index([placa])
+  @@index([entradaAt])
+  @@index([estado])
+}
+
+model Pago {
+  id         String        @id @default(cuid())
+  empresaId  String
+  estanciaId String
+  monto      Decimal       @db.Decimal(10, 2)
+  metodo     MetodoPago
+  estado     EstadoPago    @default(PAGADO)
+  operadorId String
+  createdAt  DateTime      @default(now())
+
+  empresa   Empresa  @relation(fields: [empresaId], references: [id])
+  estancia  Estancia @relation(fields: [estanciaId], references: [id])
+  operador  Usuario  @relation("cobrador", fields: [operadorId], references: [id])
+
+  @@index([empresaId])
+  @@index([estanciaId])
+  @@index([createdAt])
+}
+
+model Turno {
+  id               String         @id @default(cuid())
+  empresaId        String
+  sucursalId       String
+  operadorId       String
+  inicioAt         DateTime       @default(now())
+  finAt            DateTime?
+  cajaInicial      Decimal        @db.Decimal(10, 2)
+  efectivo         Decimal        @db.Decimal(10, 2) @default(0)
+  pagosDigitales   Decimal        @db.Decimal(10, 2) @default(0)
+  tarjetas         Decimal        @db.Decimal(10, 2) @default(0)
+  totalRecaudado   Decimal        @db.Decimal(10, 2) @default(0)
+  efectivoEsperado Decimal        @db.Decimal(10, 2) @default(0)
+  efectivoReal     Decimal        @db.Decimal(10, 2) @default(0)
+  diferencia       Decimal        @db.Decimal(10, 2) @default(0)
+  estado           EstadoTurno    @default(ABIERTO)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  empresa  Empresa  @relation(fields: [empresaId], references: [id])
+  sucursal Sucursal @relation(fields: [sucursalId], references: [id])
+  operador Usuario  @relation(fields: [operadorId], references: [id])
+
+  @@index([empresaId])
+  @@index([sucursalId])
+  @@index([operadorId])
+}
+
+model Auditoria {
+  id            String   @id @default(cuid())
+  empresaId     String?
+  usuarioId     String
+  fecha         DateTime @default(now())
+  accion        String
+  modulo        String
+  entidad       String
+  valorAnterior Json?
+  valorNuevo    Json?
+
+  empresa  Empresa? @relation(fields: [empresaId], references: [id])
+  usuario  Usuario  @relation(fields: [usuarioId], references: [id])
+
+  @@index([empresaId])
+  @@index([usuarioId])
+  @@index([fecha])
+}
+
+model Configuracion {
+  id         String   @id @default(cuid())
+  empresaId  String?
+  clave      String
+  valor      Json
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  empresa Empresa? @relation(fields: [empresaId], references: [id])
+
+  @@unique([empresaId, clave])
+}
