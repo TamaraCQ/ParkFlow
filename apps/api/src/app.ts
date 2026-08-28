@@ -13,6 +13,8 @@ import { ErrorOnboarding } from './onboarding/errores'
 import { ErrorSucursal } from './sucursal/errores'
 import { ErrorTarifa } from './tarifa/errores'
 import { ErrorEstancia } from './estancia/errores'
+import { turnoRouter, pagoRouter } from './routes/caja'
+import { ErrorCaja } from './caja/errores'
 import { contexto, type Contexto } from './contexto'
 
 export interface OpcionesApp {
@@ -35,6 +37,8 @@ export function crearApp(opciones: OpcionesApp = {}) {
   app.use('/api/espacios', espacioRouter)
   app.use('/api/tarifas', tarifaRouter)
   app.use('/api/estancias', estanciaRouter)
+  app.use('/api/turnos', turnoRouter)
+  app.use('/api/pagos', pagoRouter)
 
   // Ruta protegida de ejemplo: devuelve el usuario autenticado.
   app.get('/api/usuario/actual', autenticar, (req, res) => {
@@ -64,6 +68,11 @@ export function crearApp(opciones: OpcionesApp = {}) {
       })
     }
     if (err instanceof ErrorEstancia) {
+      return res.status(err.status).json({
+        error: { codigo: err.codigo, mensaje: err.message },
+      })
+    }
+    if (err instanceof ErrorCaja) {
       return res.status(err.status).json({
         error: { codigo: err.codigo, mensaje: err.message },
       })
