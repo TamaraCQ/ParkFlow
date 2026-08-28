@@ -16,6 +16,7 @@ import { Tarifas } from './pages/tarifa/Tarifas'
 import { Operacion } from './pages/estancia/Operacion'
 import { Caja } from './pages/caja/Caja'
 import { HistorialPagos } from './pages/caja/HistorialPagos'
+import { Reportes } from './pages/reporte/Reportes'
 import { RequerirRol } from './components/route/RequerirRol'
 import { t } from './i18n/es'
 
@@ -50,7 +51,7 @@ export function App() {
             <Route path="tarifas" element={<PaginaPlaceholder titulo={t.tarifas} descripcion={t.bienvenido} />} />
             <Route path="usuarios" element={<PaginaPlaceholder titulo={t.usuarios} descripcion={t.bienvenido} />} />
             <Route path="turnos" element={<Caja />} />
-            <Route path="reportes" element={<PaginaPlaceholder titulo={t.reportes} descripcion={t.bienvenido} />} />
+            <Route path="reportes" element={<Reportes />} />
             <Route path="auditoria" element={<PaginaPlaceholder titulo={t.auditoria} descripcion={t.registroActividad} />} />
             <Route path="suscripcion" element={<PaginaPlaceholder titulo={t.miSuscripcion} descripcion={t.bienvenido} />} />
             <Route path="configuracion" element={<PaginaPlaceholder titulo={t.configuracion} descripcion={t.bienvenido} />} />
