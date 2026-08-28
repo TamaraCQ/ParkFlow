@@ -3,7 +3,12 @@ import { Outlet } from 'react-router-dom'
 import { LayoutBase, type SeccionNav } from './Barra'
 import { t, rolEtiqueta } from '../../i18n/es'
 
-/** NAV oficial del Operador (sección 14). */
+/**
+ * NAV oficial del Operador (decisión de unificación).
+ * Módulos: Panel principal, Operación, Mapa de espacios, Historial del turno y Caja.
+ * "Registrar entrada" y "Registrar salida" son acciones dentro de Operación,
+ * no módulos permanentes del NAV (evita redundancia).
+ */
 const seccionesOperador: SeccionNav[] = [
   {
     items: [{ etiqueta: t.panelPrincipal, ruta: '/operador', icono: '◫' }],
@@ -11,9 +16,6 @@ const seccionesOperador: SeccionNav[] = [
   {
     items: [
       { etiqueta: t.operacion, ruta: '/operador/operacion', icono: '↕' },
-      { etiqueta: t.registrarEntrada, ruta: '/operador/entrada', icono: '⬆️' },
-      { etiqueta: t.registrarSalida, ruta: '/operador/salida', icono: '⬇️' },
-      { etiqueta: t.vehiculosDentro, ruta: '/operador/vehiculos', icono: '🚗' },
       { etiqueta: t.mapaEspacios, ruta: '/operador/mapa', icono: '🅿️' },
       { etiqueta: t.historialDelTurno, ruta: '/operador/historial', icono: '🕒' },
       { etiqueta: t.caja, ruta: '/operador/caja', icono: '💰' },

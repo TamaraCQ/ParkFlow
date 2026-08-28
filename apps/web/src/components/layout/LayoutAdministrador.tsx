@@ -1,9 +1,14 @@
 import type { ReactNode } from 'react'
 import { Outlet } from 'react-router-dom'
 import { LayoutBase, type SeccionNav } from './Barra'
+import { SelectorSucursal } from './SelectorSucursal'
 import { t, rolEtiqueta } from '../../i18n/es'
 
-/** NAV oficial del Administrador (sección 12). */
+/**
+ * NAV oficial del Administrador (decisión de unificación).
+ * OPERACIÓN: Operación en vivo, Vehículos dentro, Historial, Pagos.
+ * ESTACIONAMIENTO: Sucursales, Zonas, Espacios, Tarifas.
+ */
 const seccionesAdmin: SeccionNav[] = [
   {
     items: [{ etiqueta: t.panelPrincipal, ruta: '/admin', icono: '◫' }],
@@ -64,6 +69,7 @@ export function LayoutAdministrador({ children, usuarioNombre = 'Carlos Mendoza'
       subtitulo={t.appSubtitulo}
       usuarioNombre={usuarioNombre}
       rolEtiqueta={rolEtiqueta.ADMINISTRADOR}
+      selectorSucursal={<SelectorSucursal />}
     >
       {children ?? <Outlet />}
     </LayoutBase>
